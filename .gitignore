@@ -64,3 +64,6 @@ skills-lock.json
 CLAUDE.md
 docs/agents/
 .scratch/
+
+# skill script caches
+.agents/skills/*/scripts/.cache/
