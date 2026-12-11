@@ -16,7 +16,11 @@
   "backend": "hono",
   "runtime": "bun",
   "frontend": ["tanstack-start", "native-uniwind"],
-  "addons": ["turborepo", "biome"],
+  "addons": [
+		"turborepo",
+		"biome",
+		"evlog"
+	],
   "examples": [],
   "auth": "better-auth",
   "payments": "none",

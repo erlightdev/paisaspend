@@ -1,3 +1,7 @@
+import { createAuthMiddleware, type BetterAuthInstance } from "evlog/better-auth";
+import { initLogger } from "evlog";
+import { evlog, type EvlogVariables } from "evlog/hono";
+import { createFsDrain } from "evlog/fs";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
 import { onError } from "@orpc/server";
@@ -6,15 +10,25 @@ import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4";
 import { appRouter } from "@paisaspend/api/routers/index";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { logger } from "hono/logger";
 
 import { createContext } from "./context";
 import { ENV } from "./env.server";
 import { auth } from "./services";
 
-const app = new Hono();
+initLogger({
+	env: { service: "paisaspend-server" },
+});
 
-app.use(logger());
+const identifyUser = createAuthMiddleware(auth as BetterAuthInstance, { exclude: ["/api/auth/**"], maskEmail: true });
+
+const app = new Hono<EvlogVariables>();
+
+app.use(evlog({ drain: process.env.NODE_ENV === "production" ? undefined : createFsDrain() }));
+app.use("*", async (c, next) => {
+	await identifyUser(c.get("log"), c.req.raw.headers, c.req.path);
+	await next();
+});
+
 app.use(
   "/*",
   cors({

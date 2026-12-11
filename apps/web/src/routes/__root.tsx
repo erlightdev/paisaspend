@@ -1,3 +1,5 @@
+import { createMiddleware } from "@tanstack/react-start";
+import { evlogErrorHandler } from "evlog/nitro/v3";
 import { Toaster } from "@paisaspend/ui/components/sonner";
 import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
@@ -15,6 +17,10 @@ export interface RouterAppContext {
 }
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
+  server: {
+    middleware: [createMiddleware().server(evlogErrorHandler)],
+  },
+
   head: () => ({
     meta: [
       {

@@ -21,7 +21,8 @@
     "better-auth": "catalog:",
     "hono": "^5.0.0",
     "varlock": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "evlog": "^2.39.0"
   },
   "devDependencies": {
     "@paisaspend/config": "workspace:*",
