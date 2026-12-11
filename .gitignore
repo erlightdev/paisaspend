@@ -59,3 +59,6 @@ temp
 
 # Claude Code local config
 .claude/
+
+# skill script caches
+.agents/skills/*/scripts/.cache/
