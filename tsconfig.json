@@ -1,0 +1,3 @@
+{
+  "extends": "@paisaspend/config/tsconfig.base.json"
+}

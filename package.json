@@ -1,0 +1,59 @@
+{
+  "name": "paisaspend",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "zod": "^4.6.7",
+      "@types/bun": "^1.4.4",
+      "varlock": "1.25.0",
+      "@orpc/server": "^1.17.3",
+      "@orpc/openapi": "^1.17.3",
+      "@orpc/zod": "^1.17.3",
+      "better-auth": "1.7.30",
+      "@tanstack/react-query": "^5.108.7",
+      "lucide-react": "^1.89.0",
+      "next-themes": "^0.4.6",
+      "sonner": "^2.0.8",
+      "tailwindcss": "^4.3.5",
+      "@orpc/tanstack-query": "^1.17.3",
+      "@orpc/client": "^1.17.3",
+      "@tanstack/react-form": "^1.33.5",
+      "@types/react-dom": "^19.3.0",
+      "@better-auth/expo": "1.7.30",
+      "drizzle-orm": "1.0.0-rc.6"
+    }
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "check-types": "turbo run check-types",
+    "dev:native": "turbo run dev -F native --",
+    "dev:web": "turbo run dev -F web --",
+    "dev:server": "turbo run dev -F server --",
+    "db:push": "turbo run db:push -F @paisaspend/db --",
+    "db:studio": "turbo run db:studio -F @paisaspend/db --",
+    "db:generate": "turbo run db:generate -F @paisaspend/db --",
+    "db:migrate": "turbo run db:migrate -F @paisaspend/db --",
+    "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./apps/native/ && varlock codegen --path ./packages/db/",
+    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./apps/native/ && varlock codegen --path ./packages/db/",
+    "auth:generate": "cd apps/server && bun run auth:generate",
+    "check": "biome check --write ."
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@paisaspend/config": "workspace:*",
+    "@types/bun": "catalog:",
+    "turbo": "^2.11.14",
+    "typescript": "^6.0.3",
+    "varlock": "catalog:"
+  },
+  "packageManager": "bun@1.4.0"
+}
