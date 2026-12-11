@@ -231,6 +231,13 @@
       "source": "better-auth/skills",
       "sourceType": "github"
     },
+    "play-policy-insights": {
+      "commit": "3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9",
+      "computedHash": "4c86f15e9147f2227073d0bea8098432a7c0973f3428675d43bfc8c321f44e3e",
+      "skillPath": "play/play-policy-insights/SKILL.md",
+      "source": "android/skills",
+      "sourceType": "github"
+    },
     "pr": {
       "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
       "computedHash": "a66195583d0f9323004cdd4da169f93449071f29023671f3e31a916e740f6861",
