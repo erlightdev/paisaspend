@@ -8,7 +8,7 @@ import type * as React from "react";
  * in both themes. `ink` is the dark feature card.
  */
 const cardVariants = cva(
-	"group/card rounded-card text-card-foreground relative flex flex-col gap-(--card-spacing) border py-(--card-spacing) [--card-spacing:--spacing(7)] has-data-[slot=card-footer]:pb-0 data-[size=sm]:[--card-spacing:--spacing(4)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 max-sm:[--card-spacing:--spacing(6)]",
+	"group/card rounded-card text-card-foreground relative flex min-w-0 flex-col gap-(--card-spacing) border py-(--card-spacing) [--card-spacing:--spacing(7)] has-data-[slot=card-footer]:pb-0 data-[size=sm]:[--card-spacing:--spacing(4)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 max-sm:[--card-spacing:--spacing(6)]",
 	{
 		variants: {
 			tone: {
@@ -99,7 +99,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
 	return (
 		<div
 			data-slot="card-content"
-			className={cn("px-(--card-spacing)", className)}
+			className={cn("min-w-0 px-(--card-spacing)", className)}
 			{...props}
 		/>
 	);

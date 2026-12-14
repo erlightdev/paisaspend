@@ -123,7 +123,8 @@ export function ItemBase({
       }}
       className={cn(
         MENU_ITEM_CLASS,
-        "cursor-default gap-2",
+        "gap-2",
+        disabled ? "cursor-not-allowed" : "cursor-pointer",
         "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
         inset && "pl-9",
         disabled && "opacity-50",
