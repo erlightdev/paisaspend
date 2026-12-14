@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>PaisaSpend</title><g transform="translate(5.12 5.12) scale(0.96)">
+  
+  <rect width="256" height="256" rx="58" fill="#64DD15"/>
+  <g transform="translate(128 124) scale(1.02) translate(-128 -128)" stroke="#2A1420" stroke-linejoin="round" stroke-linecap="round" stroke-width="12">
+    <path d="M62,104 C50,72 54,46 70,40 C90,44 104,60 112,75.1 Z" fill="#FFB3C8"/>
+    <path d="M194,104 C206,72 202,46 186,40 C166,44 152,60 144,75.1 Z" fill="#FFB3C8"/>
+    <circle cx="128" cy="134" r="80" fill="#FFB3C8"/>
+    <path d="M88,116 Q99,104 110,116" fill="none"/>
+    <path d="M146,116 Q157,104 168,116" fill="none"/>
+    <ellipse cx="128" cy="144" rx="32" ry="22" fill="#FF85AB"/>
+    <ellipse cx="116" cy="144" rx="7" ry="10" fill="#2A1420" stroke="none"/>
+    <ellipse cx="140" cy="144" rx="7" ry="10" fill="#2A1420" stroke="none"/>
+    <g transform="rotate(-9 128 196)">
+      <rect x="84" y="174" width="88" height="52" rx="10" fill="#FFFFFF"/>
+      <rect x="98" y="188" width="26" height="18" rx="4" fill="#FFC233" stroke="none"/>
+    </g>
+  </g>
+</g></svg>

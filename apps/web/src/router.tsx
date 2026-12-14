@@ -11,6 +11,10 @@ export const getRouter = () => {
   const router = createTanStackRouter({
     routeTree,
     scrollRestoration: true,
+    // Start loading a page when its link is hovered or focused.
+    defaultPreload: "intent",
+    // Cross-fade between pages with the View Transition API (where supported).
+    defaultViewTransition: true,
     defaultPreloadStaleTime: 0,
     context: { orpc, queryClient },
     defaultPendingComponent: () => <Loader />,
