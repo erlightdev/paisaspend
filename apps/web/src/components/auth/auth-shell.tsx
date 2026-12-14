@@ -76,7 +76,7 @@ export function AuthShell({
 				</p>
 			</section>
 
-			<AuthShowcase className="max-lg:hidden" />
+			<AuthShowcase className="max-lg:hidden lg:order-first" />
 		</div>
 	);
 }
