@@ -1,0 +1,4235 @@
+{
+	"type": "base",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "8938b09e-57b1-43e9-9887-bb4c03b0394a",
+	"prevIds": ["00000000-0000-0000-0000-000000000000"],
+	"footprints": [
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "account"],
+			"writes": [
+				"s|tbl|public.account",
+				"n|tbl|public.account",
+				"e|tbl|public.account",
+				"n|rel|public.account",
+				"n|type|public.account",
+				"n|rel|public.account_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "invitation"],
+			"writes": [
+				"s|tbl|public.invitation",
+				"n|tbl|public.invitation",
+				"e|tbl|public.invitation",
+				"n|rel|public.invitation",
+				"n|type|public.invitation",
+				"n|rel|public.invitation_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "member"],
+			"writes": [
+				"s|tbl|public.member",
+				"n|tbl|public.member",
+				"e|tbl|public.member",
+				"n|rel|public.member",
+				"n|type|public.member",
+				"n|rel|public.member_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "organization"],
+			"writes": [
+				"s|tbl|public.organization",
+				"n|tbl|public.organization",
+				"e|tbl|public.organization",
+				"n|rel|public.organization",
+				"n|type|public.organization",
+				"n|rel|public.organization_pkey",
+				"n|rel|public.organization_slug_key"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "session"],
+			"writes": [
+				"s|tbl|public.session",
+				"n|tbl|public.session",
+				"e|tbl|public.session",
+				"n|rel|public.session",
+				"n|type|public.session",
+				"n|rel|public.session_pkey",
+				"n|rel|public.session_token_key"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "user"],
+			"writes": [
+				"s|tbl|public.user",
+				"n|tbl|public.user",
+				"e|tbl|public.user",
+				"n|rel|public.user",
+				"n|type|public.user",
+				"n|rel|public.user_pkey",
+				"n|rel|public.user_email_key"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "verification"],
+			"writes": [
+				"s|tbl|public.verification",
+				"n|tbl|public.verification",
+				"e|tbl|public.verification",
+				"n|rel|public.verification",
+				"n|type|public.verification",
+				"n|rel|public.verification_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "audit_logs"],
+			"writes": [
+				"s|tbl|public.audit_logs",
+				"n|tbl|public.audit_logs",
+				"e|tbl|public.audit_logs",
+				"n|rel|public.audit_logs",
+				"n|type|public.audit_logs",
+				"n|rel|public.audit_logs_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "member_role_assignments"],
+			"writes": [
+				"s|tbl|public.member_role_assignments",
+				"n|tbl|public.member_role_assignments",
+				"e|tbl|public.member_role_assignments",
+				"n|rel|public.member_role_assignments",
+				"n|type|public.member_role_assignments",
+				"n|rel|public.member_role_assignments_pkey",
+				"n|rel|public.mra_user_role_scope_uniq"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "permissions"],
+			"writes": [
+				"s|tbl|public.permissions",
+				"n|tbl|public.permissions",
+				"e|tbl|public.permissions",
+				"n|rel|public.permissions",
+				"n|type|public.permissions",
+				"n|rel|public.permissions_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "project_members"],
+			"writes": [
+				"s|tbl|public.project_members",
+				"n|tbl|public.project_members",
+				"e|tbl|public.project_members",
+				"n|rel|public.project_members",
+				"n|type|public.project_members",
+				"n|rel|public.project_members_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "projects"],
+			"writes": [
+				"s|tbl|public.projects",
+				"n|tbl|public.projects",
+				"e|tbl|public.projects",
+				"n|rel|public.projects",
+				"n|type|public.projects",
+				"n|rel|public.projects_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "role_permissions"],
+			"writes": [
+				"s|tbl|public.role_permissions",
+				"n|tbl|public.role_permissions",
+				"e|tbl|public.role_permissions",
+				"n|rel|public.role_permissions",
+				"n|type|public.role_permissions",
+				"n|rel|public.role_permissions_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "roles"],
+			"writes": [
+				"s|tbl|public.roles",
+				"n|tbl|public.roles",
+				"e|tbl|public.roles",
+				"n|rel|public.roles",
+				"n|type|public.roles",
+				"n|rel|public.roles_pkey",
+				"n|rel|public.roles_scope_org_project_slug_uniq"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "support_sessions"],
+			"writes": [
+				"s|tbl|public.support_sessions",
+				"n|tbl|public.support_sessions",
+				"e|tbl|public.support_sessions",
+				"n|rel|public.support_sessions",
+				"n|type|public.support_sessions",
+				"n|rel|public.support_sessions_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": ["index", "public", "account", "account_userId_idx"],
+			"writes": [
+				"s|idx|public.account_userId_idx",
+				"n|idx|public.account_userId_idx",
+				"e|idx|public.account_userId_idx",
+				"n|rel|public.account_userId_idx"
+			],
+			"reads": [
+				"n|tbl|public.account",
+				"n|sch|public",
+				"n|col|public.account.user_id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"invitation",
+				"invitation_orgId_idx"
+			],
+			"writes": [
+				"s|idx|public.invitation_orgId_idx",
+				"n|idx|public.invitation_orgId_idx",
+				"e|idx|public.invitation_orgId_idx",
+				"n|rel|public.invitation_orgId_idx"
+			],
+			"reads": [
+				"n|tbl|public.invitation",
+				"n|sch|public",
+				"n|col|public.invitation.organization_id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"invitation",
+				"invitation_email_idx"
+			],
+			"writes": [
+				"s|idx|public.invitation_email_idx",
+				"n|idx|public.invitation_email_idx",
+				"e|idx|public.invitation_email_idx",
+				"n|rel|public.invitation_email_idx"
+			],
+			"reads": [
+				"n|tbl|public.invitation",
+				"n|sch|public",
+				"n|col|public.invitation.email"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"invitation",
+				"invitation_status_idx"
+			],
+			"writes": [
+				"s|idx|public.invitation_status_idx",
+				"n|idx|public.invitation_status_idx",
+				"e|idx|public.invitation_status_idx",
+				"n|rel|public.invitation_status_idx"
+			],
+			"reads": [
+				"n|tbl|public.invitation",
+				"n|sch|public",
+				"n|col|public.invitation.status"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": ["index", "public", "member", "member_org_user_uidx"],
+			"writes": [
+				"s|idx|public.member_org_user_uidx",
+				"n|idx|public.member_org_user_uidx",
+				"e|idx|public.member_org_user_uidx",
+				"n|rel|public.member_org_user_uidx"
+			],
+			"reads": [
+				"n|tbl|public.member",
+				"n|sch|public",
+				"n|col|public.member.organization_id",
+				"n|col|public.member.user_id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": ["index", "public", "member", "member_userId_idx"],
+			"writes": [
+				"s|idx|public.member_userId_idx",
+				"n|idx|public.member_userId_idx",
+				"e|idx|public.member_userId_idx",
+				"n|rel|public.member_userId_idx"
+			],
+			"reads": [
+				"n|tbl|public.member",
+				"n|sch|public",
+				"n|col|public.member.user_id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": ["index", "public", "member", "member_org_status_idx"],
+			"writes": [
+				"s|idx|public.member_org_status_idx",
+				"n|idx|public.member_org_status_idx",
+				"e|idx|public.member_org_status_idx",
+				"n|rel|public.member_org_status_idx"
+			],
+			"reads": [
+				"n|tbl|public.member",
+				"n|sch|public",
+				"n|col|public.member.organization_id",
+				"n|col|public.member.status"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"organization",
+				"organization_status_idx"
+			],
+			"writes": [
+				"s|idx|public.organization_status_idx",
+				"n|idx|public.organization_status_idx",
+				"e|idx|public.organization_status_idx",
+				"n|rel|public.organization_status_idx"
+			],
+			"reads": [
+				"n|tbl|public.organization",
+				"n|sch|public",
+				"n|col|public.organization.status"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": ["index", "public", "session", "session_userId_idx"],
+			"writes": [
+				"s|idx|public.session_userId_idx",
+				"n|idx|public.session_userId_idx",
+				"e|idx|public.session_userId_idx",
+				"n|rel|public.session_userId_idx"
+			],
+			"reads": [
+				"n|tbl|public.session",
+				"n|sch|public",
+				"n|col|public.session.user_id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"verification",
+				"verification_identifier_idx"
+			],
+			"writes": [
+				"s|idx|public.verification_identifier_idx",
+				"n|idx|public.verification_identifier_idx",
+				"e|idx|public.verification_identifier_idx",
+				"n|rel|public.verification_identifier_idx"
+			],
+			"reads": [
+				"n|tbl|public.verification",
+				"n|sch|public",
+				"n|col|public.verification.identifier"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"audit_logs",
+				"audit_logs_scope_org_created_idx"
+			],
+			"writes": [
+				"s|idx|public.audit_logs_scope_org_created_idx",
+				"n|idx|public.audit_logs_scope_org_created_idx",
+				"e|idx|public.audit_logs_scope_org_created_idx",
+				"n|rel|public.audit_logs_scope_org_created_idx"
+			],
+			"reads": [
+				"n|tbl|public.audit_logs",
+				"n|sch|public",
+				"n|col|public.audit_logs.scope",
+				"n|col|public.audit_logs.organization_id",
+				"n|col|public.audit_logs.created_at"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"audit_logs",
+				"audit_logs_project_created_idx"
+			],
+			"writes": [
+				"s|idx|public.audit_logs_project_created_idx",
+				"n|idx|public.audit_logs_project_created_idx",
+				"e|idx|public.audit_logs_project_created_idx",
+				"n|rel|public.audit_logs_project_created_idx"
+			],
+			"reads": [
+				"n|tbl|public.audit_logs",
+				"n|sch|public",
+				"n|col|public.audit_logs.project_id",
+				"n|col|public.audit_logs.created_at"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"audit_logs",
+				"audit_logs_actor_created_idx"
+			],
+			"writes": [
+				"s|idx|public.audit_logs_actor_created_idx",
+				"n|idx|public.audit_logs_actor_created_idx",
+				"e|idx|public.audit_logs_actor_created_idx",
+				"n|rel|public.audit_logs_actor_created_idx"
+			],
+			"reads": [
+				"n|tbl|public.audit_logs",
+				"n|sch|public",
+				"n|col|public.audit_logs.actor_user_id",
+				"n|col|public.audit_logs.created_at"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"member_role_assignments",
+				"mra_user_scope_org_proj_idx"
+			],
+			"writes": [
+				"s|idx|public.mra_user_scope_org_proj_idx",
+				"n|idx|public.mra_user_scope_org_proj_idx",
+				"e|idx|public.mra_user_scope_org_proj_idx",
+				"n|rel|public.mra_user_scope_org_proj_idx"
+			],
+			"reads": [
+				"n|tbl|public.member_role_assignments",
+				"n|sch|public",
+				"n|col|public.member_role_assignments.user_id",
+				"n|col|public.member_role_assignments.scope",
+				"n|col|public.member_role_assignments.organization_id",
+				"n|col|public.member_role_assignments.project_id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"member_role_assignments",
+				"mra_roleId_idx"
+			],
+			"writes": [
+				"s|idx|public.mra_roleId_idx",
+				"n|idx|public.mra_roleId_idx",
+				"e|idx|public.mra_roleId_idx",
+				"n|rel|public.mra_roleId_idx"
+			],
+			"reads": [
+				"n|tbl|public.member_role_assignments",
+				"n|sch|public",
+				"n|col|public.member_role_assignments.role_id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"permissions",
+				"permissions_scope_key_uidx"
+			],
+			"writes": [
+				"s|idx|public.permissions_scope_key_uidx",
+				"n|idx|public.permissions_scope_key_uidx",
+				"e|idx|public.permissions_scope_key_uidx",
+				"n|rel|public.permissions_scope_key_uidx"
+			],
+			"reads": [
+				"n|tbl|public.permissions",
+				"n|sch|public",
+				"n|col|public.permissions.scope",
+				"n|col|public.permissions.key"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"permissions",
+				"permissions_scope_module_idx"
+			],
+			"writes": [
+				"s|idx|public.permissions_scope_module_idx",
+				"n|idx|public.permissions_scope_module_idx",
+				"e|idx|public.permissions_scope_module_idx",
+				"n|rel|public.permissions_scope_module_idx"
+			],
+			"reads": [
+				"n|tbl|public.permissions",
+				"n|sch|public",
+				"n|col|public.permissions.scope",
+				"n|col|public.permissions.module"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"project_members",
+				"project_members_project_user_uidx"
+			],
+			"writes": [
+				"s|idx|public.project_members_project_user_uidx",
+				"n|idx|public.project_members_project_user_uidx",
+				"e|idx|public.project_members_project_user_uidx",
+				"n|rel|public.project_members_project_user_uidx"
+			],
+			"reads": [
+				"n|tbl|public.project_members",
+				"n|sch|public",
+				"n|col|public.project_members.project_id",
+				"n|col|public.project_members.user_id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"project_members",
+				"project_members_org_user_idx"
+			],
+			"writes": [
+				"s|idx|public.project_members_org_user_idx",
+				"n|idx|public.project_members_org_user_idx",
+				"e|idx|public.project_members_org_user_idx",
+				"n|rel|public.project_members_org_user_idx"
+			],
+			"reads": [
+				"n|tbl|public.project_members",
+				"n|sch|public",
+				"n|col|public.project_members.organization_id",
+				"n|col|public.project_members.user_id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"project_members",
+				"project_members_userId_idx"
+			],
+			"writes": [
+				"s|idx|public.project_members_userId_idx",
+				"n|idx|public.project_members_userId_idx",
+				"e|idx|public.project_members_userId_idx",
+				"n|rel|public.project_members_userId_idx"
+			],
+			"reads": [
+				"n|tbl|public.project_members",
+				"n|sch|public",
+				"n|col|public.project_members.user_id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"projects",
+				"projects_org_slug_uidx"
+			],
+			"writes": [
+				"s|idx|public.projects_org_slug_uidx",
+				"n|idx|public.projects_org_slug_uidx",
+				"e|idx|public.projects_org_slug_uidx",
+				"n|rel|public.projects_org_slug_uidx"
+			],
+			"reads": [
+				"n|tbl|public.projects",
+				"n|sch|public",
+				"n|col|public.projects.organization_id",
+				"n|col|public.projects.slug"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"projects",
+				"projects_org_status_idx"
+			],
+			"writes": [
+				"s|idx|public.projects_org_status_idx",
+				"n|idx|public.projects_org_status_idx",
+				"e|idx|public.projects_org_status_idx",
+				"n|rel|public.projects_org_status_idx"
+			],
+			"reads": [
+				"n|tbl|public.projects",
+				"n|sch|public",
+				"n|col|public.projects.organization_id",
+				"n|col|public.projects.status"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"role_permissions",
+				"role_permissions_role_perm_uidx"
+			],
+			"writes": [
+				"s|idx|public.role_permissions_role_perm_uidx",
+				"n|idx|public.role_permissions_role_perm_uidx",
+				"e|idx|public.role_permissions_role_perm_uidx",
+				"n|rel|public.role_permissions_role_perm_uidx"
+			],
+			"reads": [
+				"n|tbl|public.role_permissions",
+				"n|sch|public",
+				"n|col|public.role_permissions.role_id",
+				"n|col|public.role_permissions.permission_id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"role_permissions",
+				"role_permissions_permId_idx"
+			],
+			"writes": [
+				"s|idx|public.role_permissions_permId_idx",
+				"n|idx|public.role_permissions_permId_idx",
+				"e|idx|public.role_permissions_permId_idx",
+				"n|rel|public.role_permissions_permId_idx"
+			],
+			"reads": [
+				"n|tbl|public.role_permissions",
+				"n|sch|public",
+				"n|col|public.role_permissions.permission_id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"roles",
+				"roles_scope_org_project_idx"
+			],
+			"writes": [
+				"s|idx|public.roles_scope_org_project_idx",
+				"n|idx|public.roles_scope_org_project_idx",
+				"e|idx|public.roles_scope_org_project_idx",
+				"n|rel|public.roles_scope_org_project_idx"
+			],
+			"reads": [
+				"n|tbl|public.roles",
+				"n|sch|public",
+				"n|col|public.roles.scope",
+				"n|col|public.roles.organization_id",
+				"n|col|public.roles.project_id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"support_sessions",
+				"support_sessions_user_org_status_idx"
+			],
+			"writes": [
+				"s|idx|public.support_sessions_user_org_status_idx",
+				"n|idx|public.support_sessions_user_org_status_idx",
+				"e|idx|public.support_sessions_user_org_status_idx",
+				"n|rel|public.support_sessions_user_org_status_idx"
+			],
+			"reads": [
+				"n|tbl|public.support_sessions",
+				"n|sch|public",
+				"n|col|public.support_sessions.platform_user_id",
+				"n|col|public.support_sessions.organization_id",
+				"n|col|public.support_sessions.status"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "account"],
+			"writes": [
+				"s|fk|public.account.account_user_id_user_id_fkey",
+				"n|fk|public.account.account_user_id_user_id_fkey",
+				"e|fk|public.account.account_user_id_user_id_fkey",
+				"n|con|public.account.account_user_id_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.account",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.account.user_id",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "invitation"],
+			"writes": [
+				"s|fk|public.invitation.invitation_organization_id_organization_id_fkey",
+				"n|fk|public.invitation.invitation_organization_id_organization_id_fkey",
+				"e|fk|public.invitation.invitation_organization_id_organization_id_fkey",
+				"n|con|public.invitation.invitation_organization_id_organization_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.invitation",
+				"n|sch|public",
+				"n|tbl|public.organization",
+				"n|sch|public",
+				"n|col|public.invitation.organization_id",
+				"n|col|public.organization.id",
+				"e|uniqueness|public.organization.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "invitation"],
+			"writes": [
+				"s|fk|public.invitation.invitation_inviter_id_user_id_fkey",
+				"n|fk|public.invitation.invitation_inviter_id_user_id_fkey",
+				"e|fk|public.invitation.invitation_inviter_id_user_id_fkey",
+				"n|con|public.invitation.invitation_inviter_id_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.invitation",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.invitation.inviter_id",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "member"],
+			"writes": [
+				"s|fk|public.member.member_organization_id_organization_id_fkey",
+				"n|fk|public.member.member_organization_id_organization_id_fkey",
+				"e|fk|public.member.member_organization_id_organization_id_fkey",
+				"n|con|public.member.member_organization_id_organization_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.member",
+				"n|sch|public",
+				"n|tbl|public.organization",
+				"n|sch|public",
+				"n|col|public.member.organization_id",
+				"n|col|public.organization.id",
+				"e|uniqueness|public.organization.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "member"],
+			"writes": [
+				"s|fk|public.member.member_user_id_user_id_fkey",
+				"n|fk|public.member.member_user_id_user_id_fkey",
+				"e|fk|public.member.member_user_id_user_id_fkey",
+				"n|con|public.member.member_user_id_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.member",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.member.user_id",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "session"],
+			"writes": [
+				"s|fk|public.session.session_user_id_user_id_fkey",
+				"n|fk|public.session.session_user_id_user_id_fkey",
+				"e|fk|public.session.session_user_id_user_id_fkey",
+				"n|con|public.session.session_user_id_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.session",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.session.user_id",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "audit_logs"],
+			"writes": [
+				"s|fk|public.audit_logs.audit_logs_actor_user_id_user_id_fkey",
+				"n|fk|public.audit_logs.audit_logs_actor_user_id_user_id_fkey",
+				"e|fk|public.audit_logs.audit_logs_actor_user_id_user_id_fkey",
+				"n|con|public.audit_logs.audit_logs_actor_user_id_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.audit_logs",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.audit_logs.actor_user_id",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "audit_logs"],
+			"writes": [
+				"s|fk|public.audit_logs.audit_logs_organization_id_organization_id_fkey",
+				"n|fk|public.audit_logs.audit_logs_organization_id_organization_id_fkey",
+				"e|fk|public.audit_logs.audit_logs_organization_id_organization_id_fkey",
+				"n|con|public.audit_logs.audit_logs_organization_id_organization_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.audit_logs",
+				"n|sch|public",
+				"n|tbl|public.organization",
+				"n|sch|public",
+				"n|col|public.audit_logs.organization_id",
+				"n|col|public.organization.id",
+				"e|uniqueness|public.organization.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "audit_logs"],
+			"writes": [
+				"s|fk|public.audit_logs.audit_logs_project_id_projects_id_fkey",
+				"n|fk|public.audit_logs.audit_logs_project_id_projects_id_fkey",
+				"e|fk|public.audit_logs.audit_logs_project_id_projects_id_fkey",
+				"n|con|public.audit_logs.audit_logs_project_id_projects_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.audit_logs",
+				"n|sch|public",
+				"n|tbl|public.projects",
+				"n|sch|public",
+				"n|col|public.audit_logs.project_id",
+				"n|col|public.projects.id",
+				"e|uniqueness|public.projects.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "audit_logs"],
+			"writes": [
+				"s|fk|public.audit_logs.audit_logs_support_session_id_support_sessions_id_fkey",
+				"n|fk|public.audit_logs.audit_logs_support_session_id_support_sessions_id_fkey",
+				"e|fk|public.audit_logs.audit_logs_support_session_id_support_sessions_id_fkey",
+				"n|con|public.audit_logs.audit_logs_support_session_id_support_sessions_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.audit_logs",
+				"n|sch|public",
+				"n|tbl|public.support_sessions",
+				"n|sch|public",
+				"n|col|public.audit_logs.support_session_id",
+				"n|col|public.support_sessions.id",
+				"e|uniqueness|public.support_sessions.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "member_role_assignments"],
+			"writes": [
+				"s|fk|public.member_role_assignments.member_role_assignments_user_id_user_id_fkey",
+				"n|fk|public.member_role_assignments.member_role_assignments_user_id_user_id_fkey",
+				"e|fk|public.member_role_assignments.member_role_assignments_user_id_user_id_fkey",
+				"n|con|public.member_role_assignments.member_role_assignments_user_id_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.member_role_assignments",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.member_role_assignments.user_id",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "member_role_assignments"],
+			"writes": [
+				"s|fk|public.member_role_assignments.member_role_assignments_role_id_roles_id_fkey",
+				"n|fk|public.member_role_assignments.member_role_assignments_role_id_roles_id_fkey",
+				"e|fk|public.member_role_assignments.member_role_assignments_role_id_roles_id_fkey",
+				"n|con|public.member_role_assignments.member_role_assignments_role_id_roles_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.member_role_assignments",
+				"n|sch|public",
+				"n|tbl|public.roles",
+				"n|sch|public",
+				"n|col|public.member_role_assignments.role_id",
+				"n|col|public.roles.id",
+				"e|uniqueness|public.roles.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "member_role_assignments"],
+			"writes": [
+				"s|fk|public.member_role_assignments.member_role_assignments_organization_id_organization_id_fkey",
+				"n|fk|public.member_role_assignments.member_role_assignments_organization_id_organization_id_fkey",
+				"e|fk|public.member_role_assignments.member_role_assignments_organization_id_organization_id_fkey",
+				"n|con|public.member_role_assignments.member_role_assignments_organization_id_organization_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.member_role_assignments",
+				"n|sch|public",
+				"n|tbl|public.organization",
+				"n|sch|public",
+				"n|col|public.member_role_assignments.organization_id",
+				"n|col|public.organization.id",
+				"e|uniqueness|public.organization.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "member_role_assignments"],
+			"writes": [
+				"s|fk|public.member_role_assignments.member_role_assignments_project_id_projects_id_fkey",
+				"n|fk|public.member_role_assignments.member_role_assignments_project_id_projects_id_fkey",
+				"e|fk|public.member_role_assignments.member_role_assignments_project_id_projects_id_fkey",
+				"n|con|public.member_role_assignments.member_role_assignments_project_id_projects_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.member_role_assignments",
+				"n|sch|public",
+				"n|tbl|public.projects",
+				"n|sch|public",
+				"n|col|public.member_role_assignments.project_id",
+				"n|col|public.projects.id",
+				"e|uniqueness|public.projects.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "member_role_assignments"],
+			"writes": [
+				"s|fk|public.member_role_assignments.member_role_assignments_assigned_by_user_id_fkey",
+				"n|fk|public.member_role_assignments.member_role_assignments_assigned_by_user_id_fkey",
+				"e|fk|public.member_role_assignments.member_role_assignments_assigned_by_user_id_fkey",
+				"n|con|public.member_role_assignments.member_role_assignments_assigned_by_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.member_role_assignments",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.member_role_assignments.assigned_by",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "project_members"],
+			"writes": [
+				"s|fk|public.project_members.project_members_organization_id_organization_id_fkey",
+				"n|fk|public.project_members.project_members_organization_id_organization_id_fkey",
+				"e|fk|public.project_members.project_members_organization_id_organization_id_fkey",
+				"n|con|public.project_members.project_members_organization_id_organization_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.project_members",
+				"n|sch|public",
+				"n|tbl|public.organization",
+				"n|sch|public",
+				"n|col|public.project_members.organization_id",
+				"n|col|public.organization.id",
+				"e|uniqueness|public.organization.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "project_members"],
+			"writes": [
+				"s|fk|public.project_members.project_members_project_id_projects_id_fkey",
+				"n|fk|public.project_members.project_members_project_id_projects_id_fkey",
+				"e|fk|public.project_members.project_members_project_id_projects_id_fkey",
+				"n|con|public.project_members.project_members_project_id_projects_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.project_members",
+				"n|sch|public",
+				"n|tbl|public.projects",
+				"n|sch|public",
+				"n|col|public.project_members.project_id",
+				"n|col|public.projects.id",
+				"e|uniqueness|public.projects.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "project_members"],
+			"writes": [
+				"s|fk|public.project_members.project_members_user_id_user_id_fkey",
+				"n|fk|public.project_members.project_members_user_id_user_id_fkey",
+				"e|fk|public.project_members.project_members_user_id_user_id_fkey",
+				"n|con|public.project_members.project_members_user_id_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.project_members",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.project_members.user_id",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "projects"],
+			"writes": [
+				"s|fk|public.projects.projects_organization_id_organization_id_fkey",
+				"n|fk|public.projects.projects_organization_id_organization_id_fkey",
+				"e|fk|public.projects.projects_organization_id_organization_id_fkey",
+				"n|con|public.projects.projects_organization_id_organization_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.projects",
+				"n|sch|public",
+				"n|tbl|public.organization",
+				"n|sch|public",
+				"n|col|public.projects.organization_id",
+				"n|col|public.organization.id",
+				"e|uniqueness|public.organization.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "projects"],
+			"writes": [
+				"s|fk|public.projects.projects_created_by_user_id_fkey",
+				"n|fk|public.projects.projects_created_by_user_id_fkey",
+				"e|fk|public.projects.projects_created_by_user_id_fkey",
+				"n|con|public.projects.projects_created_by_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.projects",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.projects.created_by",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "role_permissions"],
+			"writes": [
+				"s|fk|public.role_permissions.role_permissions_role_id_roles_id_fkey",
+				"n|fk|public.role_permissions.role_permissions_role_id_roles_id_fkey",
+				"e|fk|public.role_permissions.role_permissions_role_id_roles_id_fkey",
+				"n|con|public.role_permissions.role_permissions_role_id_roles_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.role_permissions",
+				"n|sch|public",
+				"n|tbl|public.roles",
+				"n|sch|public",
+				"n|col|public.role_permissions.role_id",
+				"n|col|public.roles.id",
+				"e|uniqueness|public.roles.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "role_permissions"],
+			"writes": [
+				"s|fk|public.role_permissions.role_permissions_permission_id_permissions_id_fkey",
+				"n|fk|public.role_permissions.role_permissions_permission_id_permissions_id_fkey",
+				"e|fk|public.role_permissions.role_permissions_permission_id_permissions_id_fkey",
+				"n|con|public.role_permissions.role_permissions_permission_id_permissions_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.role_permissions",
+				"n|sch|public",
+				"n|tbl|public.permissions",
+				"n|sch|public",
+				"n|col|public.role_permissions.permission_id",
+				"n|col|public.permissions.id",
+				"e|uniqueness|public.permissions.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "roles"],
+			"writes": [
+				"s|fk|public.roles.roles_organization_id_organization_id_fkey",
+				"n|fk|public.roles.roles_organization_id_organization_id_fkey",
+				"e|fk|public.roles.roles_organization_id_organization_id_fkey",
+				"n|con|public.roles.roles_organization_id_organization_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.roles",
+				"n|sch|public",
+				"n|tbl|public.organization",
+				"n|sch|public",
+				"n|col|public.roles.organization_id",
+				"n|col|public.organization.id",
+				"e|uniqueness|public.organization.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "roles"],
+			"writes": [
+				"s|fk|public.roles.roles_project_id_projects_id_fkey",
+				"n|fk|public.roles.roles_project_id_projects_id_fkey",
+				"e|fk|public.roles.roles_project_id_projects_id_fkey",
+				"n|con|public.roles.roles_project_id_projects_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.roles",
+				"n|sch|public",
+				"n|tbl|public.projects",
+				"n|sch|public",
+				"n|col|public.roles.project_id",
+				"n|col|public.projects.id",
+				"e|uniqueness|public.projects.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "support_sessions"],
+			"writes": [
+				"s|fk|public.support_sessions.support_sessions_platform_user_id_user_id_fkey",
+				"n|fk|public.support_sessions.support_sessions_platform_user_id_user_id_fkey",
+				"e|fk|public.support_sessions.support_sessions_platform_user_id_user_id_fkey",
+				"n|con|public.support_sessions.support_sessions_platform_user_id_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.support_sessions",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.support_sessions.platform_user_id",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "support_sessions"],
+			"writes": [
+				"s|fk|public.support_sessions.support_sessions_organization_id_organization_id_fkey",
+				"n|fk|public.support_sessions.support_sessions_organization_id_organization_id_fkey",
+				"e|fk|public.support_sessions.support_sessions_organization_id_organization_id_fkey",
+				"n|con|public.support_sessions.support_sessions_organization_id_organization_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.support_sessions",
+				"n|sch|public",
+				"n|tbl|public.organization",
+				"n|sch|public",
+				"n|col|public.support_sessions.organization_id",
+				"n|col|public.organization.id",
+				"e|uniqueness|public.organization.id"
+			]
+		}
+	],
+	"ddl": [
+		{
+			"schema": "public",
+			"name": "account",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"name": "invitation",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"name": "member",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"name": "organization",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"name": "session",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"name": "user",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"name": "verification",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"name": "audit_logs",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"name": "member_role_assignments",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"name": "permissions",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"name": "project_members",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"name": "projects",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"name": "role_permissions",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"name": "roles",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"name": "support_sessions",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "account_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "provider_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "user_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "access_token",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "refresh_token",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "id_token",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "access_token_expires_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "refresh_token_expires_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "scope",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "password",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "updated_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "organization_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "email",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "role",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "'organization_member'",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "status",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "'pending'",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "expires_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "inviter_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "updated_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "organization_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "user_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "role",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "'organization_member'",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "status",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "'active'",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "suspended_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "suspended_reason",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "updated_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "organization",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "organization",
+			"name": "name",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "organization",
+			"name": "slug",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "organization",
+			"name": "logo",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "organization",
+			"name": "metadata",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "organization",
+			"name": "status",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "'active'",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "organization",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "organization",
+			"name": "updated_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "organization",
+			"name": "archived_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "session",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "session",
+			"name": "expires_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "session",
+			"name": "token",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "session",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "session",
+			"name": "updated_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "session",
+			"name": "ip_address",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "session",
+			"name": "user_agent",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "session",
+			"name": "user_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "session",
+			"name": "active_organization_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "session",
+			"name": "impersonated_by",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "user",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "user",
+			"name": "name",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "user",
+			"name": "email",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "user",
+			"name": "email_verified",
+			"type": "boolean",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "false",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "user",
+			"name": "image",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "user",
+			"name": "role",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "'user'",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "user",
+			"name": "banned",
+			"type": "boolean",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "false",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "user",
+			"name": "ban_reason",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "user",
+			"name": "ban_expires",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "user",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "user",
+			"name": "updated_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "verification",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "verification",
+			"name": "identifier",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "verification",
+			"name": "value",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "verification",
+			"name": "expires_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "verification",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "verification",
+			"name": "updated_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "actor_user_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "scope",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "organization_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "project_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "support_session_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "action",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "target_type",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "target_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "metadata",
+			"type": "jsonb",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "ip_address",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "user_agent",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "user_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "role_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "scope",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "organization_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "project_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "assigned_by",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "permissions",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "permissions",
+			"name": "scope",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "permissions",
+			"name": "key",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "permissions",
+			"name": "module",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "permissions",
+			"name": "action",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "permissions",
+			"name": "description",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "permissions",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "project_members",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "project_members",
+			"name": "organization_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "project_members",
+			"name": "project_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "project_members",
+			"name": "user_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "project_members",
+			"name": "status",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "'active'",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "project_members",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "project_members",
+			"name": "updated_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "organization_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "name",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "slug",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "description",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "status",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "'active'",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "created_by",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "updated_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "archived_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "role_permissions",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "role_permissions",
+			"name": "role_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "role_permissions",
+			"name": "permission_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "role_permissions",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "scope",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "organization_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "project_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "name",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "slug",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "description",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "is_system",
+			"type": "boolean",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "false",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "updated_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "support_sessions",
+			"name": "id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "support_sessions",
+			"name": "platform_user_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "support_sessions",
+			"name": "organization_id",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "support_sessions",
+			"name": "reason",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "support_sessions",
+			"name": "status",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "'active'",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "support_sessions",
+			"name": "expires_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "support_sessions",
+			"name": "ended_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": false,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "support_sessions",
+			"name": "created_at",
+			"type": "timestamp",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "account_userId_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "user_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "invitation_orgId_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "organization_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "invitation_email_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "email",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "invitation_status_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "status",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "member_org_user_uidx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "organization_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "user_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": true,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "member_userId_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "user_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "member_org_status_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "organization_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "status",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "organization",
+			"name": "organization_status_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "status",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "session",
+			"name": "session_userId_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "user_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "verification",
+			"name": "verification_identifier_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "identifier",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "audit_logs_scope_org_created_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "scope",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "organization_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "created_at",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "audit_logs_project_created_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "project_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "created_at",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "audit_logs_actor_created_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "actor_user_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "created_at",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "mra_user_scope_org_proj_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "user_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "scope",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "organization_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "project_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "mra_roleId_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "role_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "permissions",
+			"name": "permissions_scope_key_uidx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "scope",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "key",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": true,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "permissions",
+			"name": "permissions_scope_module_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "scope",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "module",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "project_members",
+			"name": "project_members_project_user_uidx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "project_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "user_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": true,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "project_members",
+			"name": "project_members_org_user_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "organization_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "user_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "project_members",
+			"name": "project_members_userId_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "user_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "projects_org_slug_uidx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "organization_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "slug",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": true,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "projects_org_status_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "organization_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "status",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "role_permissions",
+			"name": "role_permissions_role_perm_uidx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "role_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "permission_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": true,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "role_permissions",
+			"name": "role_permissions_permId_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "permission_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "roles_scope_org_project_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "scope",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "organization_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "project_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "support_sessions",
+			"name": "support_sessions_user_org_status_idx",
+			"nameExplicit": true,
+			"columns": [
+				{
+					"value": "platform_user_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "organization_id",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				},
+				{
+					"value": "status",
+					"isExpression": false,
+					"asc": true,
+					"nullsFirst": false,
+					"opclass": null
+				}
+			],
+			"isUnique": false,
+			"where": null,
+			"with": "",
+			"method": "btree",
+			"entityType": "indexes"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "account_user_id_user_id_fkey",
+			"nameExplicit": false,
+			"columns": ["user_id"],
+			"schemaTo": "public",
+			"tableTo": "user",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "invitation_organization_id_organization_id_fkey",
+			"nameExplicit": false,
+			"columns": ["organization_id"],
+			"schemaTo": "public",
+			"tableTo": "organization",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "invitation_inviter_id_user_id_fkey",
+			"nameExplicit": false,
+			"columns": ["inviter_id"],
+			"schemaTo": "public",
+			"tableTo": "user",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "member_organization_id_organization_id_fkey",
+			"nameExplicit": false,
+			"columns": ["organization_id"],
+			"schemaTo": "public",
+			"tableTo": "organization",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "member_user_id_user_id_fkey",
+			"nameExplicit": false,
+			"columns": ["user_id"],
+			"schemaTo": "public",
+			"tableTo": "user",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "session",
+			"name": "session_user_id_user_id_fkey",
+			"nameExplicit": false,
+			"columns": ["user_id"],
+			"schemaTo": "public",
+			"tableTo": "user",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "audit_logs_actor_user_id_user_id_fkey",
+			"nameExplicit": false,
+			"columns": ["actor_user_id"],
+			"schemaTo": "public",
+			"tableTo": "user",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "SET NULL",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "audit_logs_organization_id_organization_id_fkey",
+			"nameExplicit": false,
+			"columns": ["organization_id"],
+			"schemaTo": "public",
+			"tableTo": "organization",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "SET NULL",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "audit_logs_project_id_projects_id_fkey",
+			"nameExplicit": false,
+			"columns": ["project_id"],
+			"schemaTo": "public",
+			"tableTo": "projects",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "SET NULL",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "audit_logs_support_session_id_support_sessions_id_fkey",
+			"nameExplicit": false,
+			"columns": ["support_session_id"],
+			"schemaTo": "public",
+			"tableTo": "support_sessions",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "SET NULL",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "member_role_assignments_user_id_user_id_fkey",
+			"nameExplicit": false,
+			"columns": ["user_id"],
+			"schemaTo": "public",
+			"tableTo": "user",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "member_role_assignments_role_id_roles_id_fkey",
+			"nameExplicit": false,
+			"columns": ["role_id"],
+			"schemaTo": "public",
+			"tableTo": "roles",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "member_role_assignments_organization_id_organization_id_fkey",
+			"nameExplicit": false,
+			"columns": ["organization_id"],
+			"schemaTo": "public",
+			"tableTo": "organization",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "member_role_assignments_project_id_projects_id_fkey",
+			"nameExplicit": false,
+			"columns": ["project_id"],
+			"schemaTo": "public",
+			"tableTo": "projects",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "member_role_assignments_assigned_by_user_id_fkey",
+			"nameExplicit": false,
+			"columns": ["assigned_by"],
+			"schemaTo": "public",
+			"tableTo": "user",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "SET NULL",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "project_members",
+			"name": "project_members_organization_id_organization_id_fkey",
+			"nameExplicit": false,
+			"columns": ["organization_id"],
+			"schemaTo": "public",
+			"tableTo": "organization",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "project_members",
+			"name": "project_members_project_id_projects_id_fkey",
+			"nameExplicit": false,
+			"columns": ["project_id"],
+			"schemaTo": "public",
+			"tableTo": "projects",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "project_members",
+			"name": "project_members_user_id_user_id_fkey",
+			"nameExplicit": false,
+			"columns": ["user_id"],
+			"schemaTo": "public",
+			"tableTo": "user",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "projects_organization_id_organization_id_fkey",
+			"nameExplicit": false,
+			"columns": ["organization_id"],
+			"schemaTo": "public",
+			"tableTo": "organization",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "projects_created_by_user_id_fkey",
+			"nameExplicit": false,
+			"columns": ["created_by"],
+			"schemaTo": "public",
+			"tableTo": "user",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "SET NULL",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "role_permissions",
+			"name": "role_permissions_role_id_roles_id_fkey",
+			"nameExplicit": false,
+			"columns": ["role_id"],
+			"schemaTo": "public",
+			"tableTo": "roles",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "role_permissions",
+			"name": "role_permissions_permission_id_permissions_id_fkey",
+			"nameExplicit": false,
+			"columns": ["permission_id"],
+			"schemaTo": "public",
+			"tableTo": "permissions",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "roles_organization_id_organization_id_fkey",
+			"nameExplicit": false,
+			"columns": ["organization_id"],
+			"schemaTo": "public",
+			"tableTo": "organization",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "roles_project_id_projects_id_fkey",
+			"nameExplicit": false,
+			"columns": ["project_id"],
+			"schemaTo": "public",
+			"tableTo": "projects",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "support_sessions",
+			"name": "support_sessions_platform_user_id_user_id_fkey",
+			"nameExplicit": false,
+			"columns": ["platform_user_id"],
+			"schemaTo": "public",
+			"tableTo": "user",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "support_sessions",
+			"name": "support_sessions_organization_id_organization_id_fkey",
+			"nameExplicit": false,
+			"columns": ["organization_id"],
+			"schemaTo": "public",
+			"tableTo": "organization",
+			"columnsTo": ["id"],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "account",
+			"name": "account_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "invitation",
+			"name": "invitation_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "member",
+			"name": "member_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "organization",
+			"name": "organization_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "session",
+			"name": "session_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "user",
+			"name": "user_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "verification",
+			"name": "verification_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "audit_logs",
+			"name": "audit_logs_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "member_role_assignments_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "permissions",
+			"name": "permissions_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "project_members",
+			"name": "project_members_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "projects",
+			"name": "projects_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "role_permissions",
+			"name": "role_permissions_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "roles_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "support_sessions",
+			"name": "support_sessions_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "mra_user_role_scope_uniq",
+			"nameExplicit": true,
+			"columns": [
+				"user_id",
+				"role_id",
+				"scope",
+				"organization_id",
+				"project_id"
+			],
+			"nullsNotDistinct": true,
+			"entityType": "uniques"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "roles_scope_org_project_slug_uniq",
+			"nameExplicit": true,
+			"columns": ["scope", "organization_id", "project_id", "slug"],
+			"nullsNotDistinct": true,
+			"entityType": "uniques"
+		},
+		{
+			"schema": "public",
+			"table": "organization",
+			"name": "organization_slug_key",
+			"nameExplicit": false,
+			"columns": ["slug"],
+			"nullsNotDistinct": false,
+			"entityType": "uniques"
+		},
+		{
+			"schema": "public",
+			"table": "session",
+			"name": "session_token_key",
+			"nameExplicit": false,
+			"columns": ["token"],
+			"nullsNotDistinct": false,
+			"entityType": "uniques"
+		},
+		{
+			"schema": "public",
+			"table": "user",
+			"name": "user_email_key",
+			"nameExplicit": false,
+			"columns": ["email"],
+			"nullsNotDistinct": false,
+			"entityType": "uniques"
+		},
+		{
+			"schema": "public",
+			"table": "member_role_assignments",
+			"name": "mra_scope_boundary_chk",
+			"value": "(\n\t\t\t\t(scope = 'platform' AND organization_id IS NULL AND project_id IS NULL) OR\n\t\t\t\t(scope = 'organization' AND organization_id IS NOT NULL AND project_id IS NULL) OR\n\t\t\t\t(scope = 'project' AND organization_id IS NOT NULL AND project_id IS NOT NULL)\n\t\t\t)",
+			"entityType": "checks"
+		},
+		{
+			"schema": "public",
+			"table": "roles",
+			"name": "roles_scope_boundary_chk",
+			"value": "(\n\t\t\t\t(scope = 'platform' AND organization_id IS NULL AND project_id IS NULL) OR\n\t\t\t\t(scope = 'organization' AND project_id IS NULL AND ((is_system = true AND organization_id IS NULL) OR (is_system = false AND organization_id IS NOT NULL))) OR\n\t\t\t\t(scope = 'project' AND ((is_system = true AND organization_id IS NULL AND project_id IS NULL) OR (is_system = false AND organization_id IS NOT NULL)))\n\t\t\t)",
+			"entityType": "checks"
+		}
+	]
+}
