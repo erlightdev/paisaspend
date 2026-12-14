@@ -1,1 +1,38 @@
 @import "@paisaspend/ui/globals.css";
+
+dialog:modal {
+	overscroll-behavior: contain;
+	opacity: 1;
+	transform: scale(1);
+	transition:
+		opacity 180ms var(--ease-out),
+		transform 200ms var(--ease-out);
+
+	@starting-style {
+		opacity: 0;
+		transform: scale(0.95);
+	}
+}
+
+dialog::backdrop {
+	background: rgb(18 7 13 / 0.56);
+	overflow: hidden;
+	overscroll-behavior: contain;
+	opacity: 1;
+	transition: opacity 160ms var(--ease-out);
+
+	@starting-style {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	dialog:modal {
+		transform: none;
+		transition: opacity 120ms ease;
+
+		@starting-style {
+			transform: none;
+		}
+	}
+}

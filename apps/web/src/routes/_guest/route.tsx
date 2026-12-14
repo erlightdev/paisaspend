@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_guest")({
 	beforeLoad: async () => {
 		if (typeof window === "undefined") return;
 		const { data } = await authClient.getSession();
-		if (data) throw redirect({ to: "/dashboard", replace: true });
+		if (data) throw redirect({ to: "/app/user", replace: true });
 	},
 	component: GuestLayout,
 });
@@ -29,7 +29,7 @@ function GuestLayout() {
 
 	// First hard load is server-rendered (beforeLoad skipped), so catch it here.
 	useEffect(() => {
-		if (session) navigate({ to: "/dashboard", replace: true });
+		if (session) navigate({ to: "/app/user", replace: true });
 	}, [session, navigate]);
 
 	return <Outlet />;

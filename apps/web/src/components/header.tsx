@@ -44,6 +44,7 @@ function AnnouncementBar() {
 export default function Header() {
 	const pathname = useRouterState({ select: (s) => s.location.pathname });
 	const isHome = pathname === "/";
+	const isApp = pathname.startsWith("/app");
 
 	return (
 		<>
@@ -60,13 +61,17 @@ export default function Header() {
 					>
 						<Logo className="max-md:h-8.5" />
 					</Link>
-					<div className="max-md:border-border flex flex-wrap items-center justify-center gap-1.5 justify-self-center max-md:order-3 max-md:w-full max-md:border-t max-md:pt-1">
-						{sectionLinks.map(({ hash, label }) => (
-							<Link key={hash} to="/" hash={hash} className={navLink}>
-								{label}
-							</Link>
-						))}
-					</div>
+					{isApp ? (
+						<div className="justify-self-center max-md:hidden" />
+					) : (
+						<div className="max-md:border-border flex flex-wrap items-center justify-center gap-1.5 justify-self-center max-md:order-3 max-md:w-full max-md:border-t max-md:pt-1">
+							{sectionLinks.map(({ hash, label }) => (
+								<Link key={hash} to="/" hash={hash} className={navLink}>
+									{label}
+								</Link>
+							))}
+						</div>
+					)}
 					<div className="flex items-center gap-2 justify-self-end">
 						<ThemeToggle />
 						<UserMenu />

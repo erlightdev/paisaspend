@@ -30,7 +30,7 @@ export function SignInForm() {
 				{
 					onSuccess: () => {
 						submit.succeed();
-						navigate({ to: "/dashboard" });
+						navigate({ to: "/app/user" });
 					},
 					onError: (error) => {
 						submit.fail();

@@ -12,7 +12,9 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { createMiddleware } from "@tanstack/react-start";
 import { evlogErrorHandler } from "evlog/nitro/v3";
 import { ThemeProvider } from "next-themes";
+import { useEffect } from "react";
 
+import { type AppStore, AppStoreProvider } from "@/stores/app-store";
 import type { orpc } from "@/utils/orpc";
 
 import Header from "../components/header";
@@ -21,6 +23,7 @@ import appCss from "../index.css?url";
 export interface RouterAppContext {
 	orpc: typeof orpc;
 	queryClient: QueryClient;
+	appStore: AppStore;
 }
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
@@ -82,10 +85,26 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 });
 
 function RootDocument() {
-	// Signed-out pages (log in, sign up) bring their own full-screen layout.
-	const isGuestPage = useMatches({
-		select: (matches) => matches.some((m) => m.routeId.startsWith("/_guest")),
+	const { appStore } = Route.useRouteContext();
+	// Signed-out pages, onboarding, and the /app sidebar shell bring their own layout chrome.
+	const isAuthShell = useMatches({
+		select: (matches) =>
+			matches.some(
+				(m) =>
+					m.routeId.startsWith("/_guest") ||
+					m.routeId === "/_auth/onboarding" ||
+					m.routeId.startsWith("/_auth/onboarding/"),
+			),
 	});
+	const isAppShell = useMatches({
+		select: (matches) =>
+			matches.some((m) => m.routeId.startsWith("/_auth/app")),
+	});
+	const hideSiteHeader = isAuthShell || isAppShell;
+
+	useEffect(() => {
+		appStore.actions.hydrate();
+	}, [appStore]);
 
 	return (
 		<html lang="en" suppressHydrationWarning>
@@ -93,27 +112,35 @@ function RootDocument() {
 				<HeadContent />
 			</head>
 			<body>
-				<ThemeProvider
-					attribute="class"
-					defaultTheme="system"
-					enableSystem
-					storageKey="ps-theme"
-					disableTransitionOnChange
-				>
-					<a
-						href="#main"
-						className="bg-primary font-heading text-primary-foreground fixed top-3 -left-[9999px] z-100 rounded-md px-4.5 py-2.5 text-[15px] font-bold no-underline focus:left-4"
+				<AppStoreProvider value={{ appStore }}>
+					<ThemeProvider
+						attribute="class"
+						defaultTheme="system"
+						enableSystem
+						storageKey="ps-theme"
+						disableTransitionOnChange
 					>
-						Skip to content
-					</a>
-					<div className="flex min-h-svh flex-col">
-						{!isGuestPage && <Header />}
-						<main id="main" tabIndex={-1} className="flex-1 outline-none">
-							<Outlet />
-						</main>
-					</div>
-					<Toaster richColors />
-				</ThemeProvider>
+						<a
+							href="#main"
+							className="bg-primary font-heading text-primary-foreground fixed top-3 -left-[9999px] z-100 rounded-md px-4.5 py-2.5 text-[15px] font-bold no-underline focus:left-4"
+						>
+							Skip to content
+						</a>
+						<div className="flex min-h-svh flex-col">
+							{!hideSiteHeader && <Header />}
+							{isAppShell ? (
+								<div id="main" tabIndex={-1} className="flex-1 outline-none">
+									<Outlet />
+								</div>
+							) : (
+								<main id="main" tabIndex={-1} className="flex-1 outline-none">
+									<Outlet />
+								</main>
+							)}
+						</div>
+						<Toaster richColors />
+					</ThemeProvider>
+				</AppStoreProvider>
 				<TanStackRouterDevtools position="bottom-left" />
 				<ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
 				<Scripts />

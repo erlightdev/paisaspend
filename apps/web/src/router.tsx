@@ -3,34 +3,37 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 
 import Loader from "./components/loader";
 import { routeTree } from "./routeTree.gen";
+import { createAppStore, getClientAppStore } from "./stores/app-store";
 import { createQueryClient, orpc } from "./utils/orpc";
 
 export const getRouter = () => {
-  const queryClient = createQueryClient();
+	const queryClient = createQueryClient();
+	const appStore =
+		typeof window === "undefined" ? createAppStore() : getClientAppStore();
 
-  const router = createTanStackRouter({
-    routeTree,
-    scrollRestoration: true,
-    // Start loading a page when its link is hovered or focused.
-    defaultPreload: "intent",
-    // Cross-fade between pages with the View Transition API (where supported).
-    defaultViewTransition: true,
-    defaultPreloadStaleTime: 0,
-    context: { orpc, queryClient },
-    defaultPendingComponent: () => <Loader />,
-    defaultNotFoundComponent: () => <div>Not Found</div>,
-  });
+	const router = createTanStackRouter({
+		routeTree,
+		scrollRestoration: true,
+		// Start loading a page when its link is hovered or focused.
+		defaultPreload: "intent",
+		// Cross-fade between pages with the View Transition API (where supported).
+		defaultViewTransition: true,
+		defaultPreloadStaleTime: 0,
+		context: { orpc, queryClient, appStore },
+		defaultPendingComponent: () => <Loader />,
+		defaultNotFoundComponent: () => <div>Not Found</div>,
+	});
 
-  setupRouterSsrQueryIntegration({
-    router,
-    queryClient,
-  });
+	setupRouterSsrQueryIntegration({
+		router,
+		queryClient,
+	});
 
-  return router;
+	return router;
 };
 
 declare module "@tanstack/react-router" {
-  interface Register {
-    router: ReturnType<typeof getRouter>;
-  }
+	interface Register {
+		router: ReturnType<typeof getRouter>;
+	}
 }

@@ -18,11 +18,15 @@ export function AuthShell({
 	subtitle,
 	children,
 	footer,
+	showSocialAuth = true,
+	headerActions,
 }: {
 	title: string;
 	subtitle: string;
 	children: ReactNode;
-	footer: ReactNode;
+	footer?: ReactNode;
+	showSocialAuth?: boolean;
+	headerActions?: ReactNode;
 }) {
 	return (
 		<div className="bg-background grid min-h-svh p-3 lg:h-svh lg:grid-cols-2 lg:gap-3">
@@ -36,13 +40,15 @@ export function AuthShell({
 						<Logo />
 					</Link>
 					<div className="flex items-center gap-2">
-						<Link
-							to="/"
-							aria-label="Back to home"
-							className={buttonVariants({ variant: "outline", size: "icon" })}
-						>
-							<House className="size-4.5" />
-						</Link>
+						{headerActions ?? (
+							<Link
+								to="/"
+								aria-label="Back to home"
+								className={buttonVariants({ variant: "outline", size: "icon" })}
+							>
+								<House className="size-4.5" />
+							</Link>
+						)}
 						<ThemeToggle />
 					</div>
 				</div>
@@ -61,13 +67,19 @@ export function AuthShell({
 						{subtitle}
 					</p>
 					<div className="motion-safe:animate-enter mt-[clamp(16px,3.2vh,32px)] [animation-delay:180ms]">
-						<GoogleButton />
-						<AuthDivider />
+						{showSocialAuth ? (
+							<>
+								<GoogleButton />
+								<AuthDivider />
+							</>
+						) : null}
 						{children}
 					</div>
-					<div className="text-muted-foreground mt-[clamp(10px,2.2vh,24px)] text-center text-[15px]">
-						{footer}
-					</div>
+					{footer ? (
+						<div className="text-muted-foreground mt-[clamp(10px,2.2vh,24px)] text-center text-[15px]">
+							{footer}
+						</div>
+					) : null}
 				</div>
 
 				<p className="text-muted-foreground text-center text-[13px]">
