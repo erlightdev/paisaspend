@@ -1,130 +1,431 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+@plugin "tailwind-scrollbar" { nocompatible: true; preferredStrategy: "pseudoelements"; }
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
 @custom-variant dark (&:is(.dark *));
+/* Short viewports (laptops with browser chrome): tighten vertical rhythm. */
+@custom-variant short (@media (max-height: 820px));
+
+/*
+ * PaisaSpend design system
+ * Source: brand/prototype-site/index.html + brand/kit/GUIDELINES.md
+ *
+ * Layers:
+ *   1. Brand palette (fixed hex values, never change with theme)
+ *   2. Semantic tokens (shadcn contract: background, primary, card, ...)
+ *   3. Component tokens (chip, surfaces) that tone scopes can override
+ *   4. Motion tokens (easing, durations) tuned for interface feel
+ */
+
+@font-face {
+	font-family: "Bricolage Grotesque";
+	src: url("../fonts/BricolageGrotesque-Variable.ttf") format("truetype");
+	font-weight: 200 800;
+	font-stretch: 75% 100%;
+	font-display: swap;
+}
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.809 0.105 251.813);
-  --chart-2: oklch(0.623 0.214 259.815);
-  --chart-3: oklch(0.546 0.245 262.881);
-  --chart-4: oklch(0.488 0.243 264.376);
-  --chart-5: oklch(0.424 0.199 265.638);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+	color-scheme: light;
+
+	/* 1. Brand palette */
+	--ps-lime: #64dd15;
+	--ps-lime-hover: #7ce833;
+	--ps-lime-deep: #2b7a00;
+	--ps-lime-light: #b8f28a;
+	--ps-lime-mist: #eafbd8;
+	--ps-pink: #ffb3c8;
+	--ps-pink-hover: #ffa1bc;
+	--ps-pink-deep: #ff85ab;
+	--ps-gold: #ffc233;
+	--ps-gold-hover: #f5b31c;
+	--ps-ink: #2a1420;
+	--ps-ink-hover: #3d2030;
+	--ps-ink-muted: #573a4a;
+	--ps-ink-night: #12070d;
+	--ps-cream: #fbf7f0;
+	--ps-white: #ffffff;
+
+	/* 2. Semantic tokens */
+	--background: var(--ps-cream);
+	--foreground: var(--ps-ink);
+	--card: var(--ps-white);
+	--card-foreground: var(--ps-ink);
+	--popover: var(--ps-white);
+	--popover-foreground: var(--ps-ink);
+	--primary: var(--ps-ink);
+	--primary-foreground: var(--ps-white);
+	--primary-hover: var(--ps-ink-hover);
+	--secondary: var(--ps-lime-mist);
+	--secondary-foreground: var(--ps-ink);
+	--muted: rgb(42 20 32 / 0.06);
+	--muted-foreground: var(--ps-ink-muted);
+	--accent: rgb(42 20 32 / 0.07);
+	--accent-foreground: var(--ps-ink);
+	--destructive: #b4232f;
+	--success: var(--ps-lime-deep);
+	--border: rgb(42 20 32 / 0.12);
+	--input: rgb(42 20 32 / 0.2);
+	--ring: var(--ps-ink);
+	--chart-1: var(--ps-lime);
+	--chart-2: var(--ps-pink-deep);
+	--chart-3: var(--ps-gold);
+	--chart-4: var(--ps-lime-deep);
+	--chart-5: var(--ps-ink-muted);
+	--radius: 0.875rem;
+	--sidebar: var(--ps-cream);
+	--sidebar-foreground: var(--ps-ink);
+	--sidebar-primary: var(--ps-ink);
+	--sidebar-primary-foreground: var(--ps-white);
+	--sidebar-accent: rgb(42 20 32 / 0.07);
+	--sidebar-accent-foreground: var(--ps-ink);
+	--sidebar-border: rgb(42 20 32 / 0.12);
+	--sidebar-ring: var(--ps-ink);
+
+	/* 3. Component tokens */
+	--surface-soft: var(--ps-lime-mist);
+	--surface-raised: var(--ps-white);
+	--surface-ink: var(--ps-ink);
+	--brand-text: var(--ps-lime-deep);
+	--chip-bg: var(--ps-white);
+	--chip-fg: var(--ps-ink);
+	--chip-border: var(--border);
+	--shadow-color-sm: rgb(42 20 32 / 0.06);
+	--shadow-color-md: rgb(42 20 32 / 0.08);
+	--space-section: clamp(64px, 7vw, 96px);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.87 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.371 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.809 0.105 251.813);
-  --chart-2: oklch(0.623 0.214 259.815);
-  --chart-3: oklch(0.546 0.245 262.881);
-  --chart-4: oklch(0.488 0.243 264.376);
-  --chart-5: oklch(0.424 0.199 265.638);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+	color-scheme: dark;
+
+	--background: #190b13;
+	--foreground: var(--ps-cream);
+	--card: #25111c;
+	--card-foreground: var(--ps-cream);
+	--popover: #25111c;
+	--popover-foreground: var(--ps-cream);
+	--primary: var(--ps-lime);
+	--primary-foreground: var(--ps-ink);
+	--primary-hover: var(--ps-lime-hover);
+	--secondary: #2f1725;
+	--secondary-foreground: var(--ps-cream);
+	--muted: rgb(255 255 255 / 0.08);
+	--muted-foreground: rgb(251 247 240 / 0.74);
+	--accent: rgb(255 255 255 / 0.08);
+	--accent-foreground: var(--ps-cream);
+	--destructive: #ff6b7a;
+	--success: var(--ps-lime);
+	--border: rgb(255 255 255 / 0.14);
+	--input: rgb(255 255 255 / 0.2);
+	--ring: var(--ps-cream);
+	--sidebar: #190b13;
+	--sidebar-foreground: var(--ps-cream);
+	--sidebar-primary: var(--ps-lime);
+	--sidebar-primary-foreground: var(--ps-ink);
+	--sidebar-accent: rgb(255 255 255 / 0.08);
+	--sidebar-accent-foreground: var(--ps-cream);
+	--sidebar-border: rgb(255 255 255 / 0.14);
+	--sidebar-ring: var(--ps-cream);
+
+	--surface-soft: #21111a;
+	--surface-raised: #321827;
+	--surface-ink: var(--ps-ink-night);
+	--brand-text: var(--ps-lime);
+	--chip-bg: #2f1725;
+	--chip-fg: var(--ps-cream);
+	--chip-border: rgb(255 255 255 / 0.16);
+	--shadow-color-sm: rgb(0 0 0 / 0.35);
+	--shadow-color-md: rgb(0 0 0 / 0.45);
+}
+
+/*
+ * Tone scopes. Brand-coloured surfaces (lime, pink, gold) always carry Plum Ink
+ * text, in both themes (GUIDELINES: "Text on lime: always use Plum Ink").
+ * Anything nested inside inherits the right contrast through the tokens.
+ */
+@layer components {
+	.tone-bright {
+		--foreground: var(--ps-ink);
+		--card-foreground: var(--ps-ink);
+		--muted-foreground: var(--ps-ink-muted);
+		--brand-text: var(--ps-lime-deep);
+		--border: rgb(42 20 32 / 0.14);
+		--input: rgb(42 20 32 / 0.2);
+		--ring: var(--ps-ink);
+		--card: var(--ps-white);
+		--chip-bg: var(--ps-white);
+		--chip-fg: var(--ps-ink);
+		--chip-border: rgb(42 20 32 / 0.14);
+		color: var(--ps-ink);
+	}
+
+	.tone-ink {
+		--foreground: var(--ps-white);
+		--card-foreground: var(--ps-white);
+		--muted-foreground: rgb(255 255 255 / 0.74);
+		--border: rgb(255 255 255 / 0.14);
+		--ring: var(--ps-gold);
+		color: var(--ps-white);
+	}
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", sans-serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+	--font-sans:
+		"Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+	--font-heading: "Bricolage Grotesque", system-ui, sans-serif;
+
+	/* Marketing layouts switch to their full desktop arrangement at 1181px */
+	--breakpoint-wide: 73.8125rem;
+
+	/* Brand palette as utilities: bg-lime, text-ink, bg-pink, ... */
+	--color-lime: var(--ps-lime);
+	--color-lime-hover: var(--ps-lime-hover);
+	--color-lime-deep: var(--ps-lime-deep);
+	--color-lime-light: var(--ps-lime-light);
+	--color-lime-mist: var(--ps-lime-mist);
+	--color-pink: var(--ps-pink);
+	--color-pink-hover: var(--ps-pink-hover);
+	--color-pink-deep: var(--ps-pink-deep);
+	--color-gold: var(--ps-gold);
+	--color-gold-hover: var(--ps-gold-hover);
+	--color-ink: var(--ps-ink);
+	--color-ink-hover: var(--ps-ink-hover);
+	--color-ink-muted: var(--ps-ink-muted);
+	--color-ink-night: var(--ps-ink-night);
+	--color-cream: var(--ps-cream);
+
+	--color-surface-soft: var(--surface-soft);
+	--color-surface-raised: var(--surface-raised);
+	--color-surface-ink: var(--surface-ink);
+	--color-brand-text: var(--brand-text);
+	--color-chip: var(--chip-bg);
+	--color-chip-foreground: var(--chip-fg);
+	--color-chip-border: var(--chip-border);
+	--color-success: var(--success);
+	--color-primary-hover: var(--primary-hover);
+
+	--color-sidebar-ring: var(--sidebar-ring);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar: var(--sidebar);
+	--color-chart-5: var(--chart-5);
+	--color-chart-4: var(--chart-4);
+	--color-chart-3: var(--chart-3);
+	--color-chart-2: var(--chart-2);
+	--color-chart-1: var(--chart-1);
+	--color-ring: var(--ring);
+	--color-input: var(--input);
+	--color-border: var(--border);
+	--color-destructive: var(--destructive);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-accent: var(--accent);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-muted: var(--muted);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-secondary: var(--secondary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-primary: var(--primary);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-popover: var(--popover);
+	--color-card-foreground: var(--card-foreground);
+	--color-card: var(--card);
+	--color-foreground: var(--foreground);
+	--color-background: var(--background);
+
+	/* Radii: 14px controls, 24px cards, 32px hero panels */
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+	--radius-2xl: calc(var(--radius) + 8px);
+	--radius-3xl: calc(var(--radius) + 12px);
+	--radius-4xl: calc(var(--radius) + 16px);
+	--radius-card: 24px;
+	--radius-panel: 32px;
+	--radius-pill: 9999px;
+
+	--shadow-soft: 0 1px 3px var(--shadow-color-sm);
+	--shadow-lift: 0 12px 32px var(--shadow-color-md);
+	--shadow-float: 0 24px 60px rgb(42 20 32 / 0.26);
+
+	/*
+   * Motion. Strong custom curves; the built-in CSS easings feel weak.
+   *  ease-out     : anything entering or responding to the user (default)
+   *  ease-in-out  : things already on screen moving to a new spot
+   *  ease-drawer  : sheets and drawers (iOS-like)
+   * Keep UI transitions under 300ms; press feedback 140ms (duration-140).
+   * Reduced motion keeps colour/opacity fades and drops movement.
+   */
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+	--animate-bob: ps-bob 3.4s ease-in-out infinite;
+	--animate-wobble: ps-wobble 4s ease-in-out infinite;
+	--animate-enter: ps-enter 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+	--animate-pop: ps-pop 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+
+	@keyframes ps-bob {
+		0%,
+		100% {
+			translate: 0 0;
+		}
+		50% {
+			translate: 0 -14px;
+		}
+	}
+	@keyframes ps-wobble {
+		0%,
+		100% {
+			rotate: -3deg;
+		}
+		50% {
+			rotate: 3deg;
+		}
+	}
+	/* Enter: small offset + blur bridges the gap between states. Never from scale(0). */
+	@keyframes ps-enter {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+			filter: blur(4px);
+		}
+	}
+	@keyframes ps-pop {
+		from {
+			opacity: 0;
+			transform: scale(0.96) translateY(-4px);
+		}
+	}
+}
+
+@utility text-display {
+	font-family: var(--font-heading);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	line-height: 1.02;
+	text-wrap: balance;
+	font-size: clamp(2.35rem, 1.4rem + 3.4vw, 4.35rem);
+}
+
+@utility text-headline {
+	font-family: var(--font-heading);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	line-height: 1.02;
+	text-wrap: balance;
+	font-size: clamp(2rem, 1.25rem + 2.8vw, 4rem);
+}
+
+@utility text-title {
+	font-family: var(--font-heading);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	line-height: 1.05;
+	text-wrap: balance;
+	font-size: clamp(1.65rem, 1.2rem + 1.4vw, 2.5rem);
+}
+
+@utility text-lead {
+	font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+	line-height: 1.45;
+	text-wrap: pretty;
+}
+
+/* Money: heading face + tabular numbers so values never jitter when they change */
+@utility text-amount {
+	font-family: var(--font-heading);
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+}
+
+@utility font-heading {
+	font-family: var(--font-heading);
+}
+
+@utility cn-font-heading {
+	font-family: var(--font-heading);
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply font-sans bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
-  }
+	* {
+		@apply border-border outline-ring/50;
+	}
+	html {
+		@apply font-sans;
+		-webkit-tap-highlight-color: transparent;
+	}
+	body {
+		@apply bg-background font-sans text-foreground antialiased;
+		overflow-x: clip;
+	}
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-heading);
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		line-height: 1.05;
+		text-wrap: balance;
+	}
+	p {
+		text-wrap: pretty;
+	}
+	:where(
+		a:any-link,
+		button,
+		input,
+		textarea,
+		select,
+		[tabindex]
+	):focus-visible {
+		outline: 3px solid var(--ring);
+		outline-offset: 3px;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			/* biome-ignore lint/complexity/noImportantStyles: reduced motion must override component animations */
+			animation-duration: 0.01ms !important;
+			/* biome-ignore lint/complexity/noImportantStyles: reduced motion must override component animations */
+			animation-iteration-count: 1 !important;
+		}
+	}
+}
+
+/* Route cross-fade (TanStack Router defaultViewTransition): quick and calm. */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 180ms;
+	animation-timing-function: var(--ease-out, ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		/* biome-ignore lint/complexity/noImportantStyles: reduced motion must win */
+		animation: none !important;
+	}
+}
+
+/* Global scrollbars (tailwind-scrollbar): thin, rounded, themed. */
+@layer base {
+	html,
+	* {
+		@apply scrollbar-thin scrollbar-track-transparent scrollbar-thumb-border scrollbar-thumb-rounded-full hover:scrollbar-thumb-muted-foreground/40;
+	}
 }
