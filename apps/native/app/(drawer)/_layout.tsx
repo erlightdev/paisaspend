@@ -10,6 +10,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 function DrawerLayout() {
   const themeColorForeground = useThemeColor("foreground");
   const themeColorBackground = useThemeColor("background");
+  const themeColorAccent = useThemeColor("accent");
+  const themeColorActiveBg = useThemeColor("surface-secondary");
 
   const renderThemeToggle = useCallback(() => <ThemeToggle />, []);
 
@@ -19,9 +21,14 @@ function DrawerLayout() {
         headerTintColor: themeColorForeground,
         headerStyle: { backgroundColor: themeColorBackground },
         headerTitleStyle: {
-          fontWeight: "600",
+          fontFamily: "BricolageGrotesque_800ExtraBold",
+          fontSize: 20,
           color: themeColorForeground,
         },
+        headerShadowVisible: false,
+        drawerActiveTintColor: themeColorAccent,
+        drawerActiveBackgroundColor: themeColorActiveBg,
+        drawerLabelStyle: { fontFamily: "BricolageGrotesque_700Bold" },
         headerRight: renderThemeToggle,
         drawerStyle: { backgroundColor: themeColorBackground },
       }}
@@ -29,9 +36,14 @@ function DrawerLayout() {
       <Drawer.Screen
         name="index"
         options={{
-          headerTitle: "Home",
+          headerTitle: "PaisaSpend",
           drawerLabel: ({ color, focused }) => (
-            <Text style={{ color: focused ? color : themeColorForeground }}>Home</Text>
+            <Text
+              style={{
+                fontFamily: "BricolageGrotesque_700Bold",
+                color: focused ? color : themeColorForeground,
+              }}
+            >Home</Text>
           ),
           drawerIcon: ({ size, color, focused }) => (
             <Ionicons
@@ -47,7 +59,12 @@ function DrawerLayout() {
         options={{
           headerTitle: "Tabs",
           drawerLabel: ({ color, focused }) => (
-            <Text style={{ color: focused ? color : themeColorForeground }}>Tabs</Text>
+            <Text
+              style={{
+                fontFamily: "BricolageGrotesque_700Bold",
+                color: focused ? color : themeColorForeground,
+              }}
+            >Tabs</Text>
           ),
           drawerIcon: ({ size, color, focused }) => (
             <MaterialIcons

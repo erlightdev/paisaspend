@@ -5,6 +5,9 @@ import { useThemeColor } from "heroui-native";
 export default function TabLayout() {
   const themeColorForeground = useThemeColor("foreground");
   const themeColorBackground = useThemeColor("background");
+  const themeColorAccent = useThemeColor("accent");
+  const themeColorMuted = useThemeColor("muted");
+  const themeColorBorder = useThemeColor("border");
 
   return (
     <Tabs
@@ -16,10 +19,14 @@ export default function TabLayout() {
         headerTintColor: themeColorForeground,
         headerTitleStyle: {
           color: themeColorForeground,
-          fontWeight: "600",
+          fontFamily: "BricolageGrotesque_800ExtraBold",
         },
+        tabBarActiveTintColor: themeColorAccent,
+        tabBarInactiveTintColor: themeColorMuted,
+        tabBarLabelStyle: { fontFamily: "BricolageGrotesque_700Bold" },
         tabBarStyle: {
           backgroundColor: themeColorBackground,
+          borderTopColor: themeColorBorder,
         },
       }}
     >

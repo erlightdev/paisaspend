@@ -1,3 +1,159 @@
 @import "tailwindcss";
 @import "uniwind";
 @import "heroui-native/styles";
+
+/*
+ * PaisaSpend design system for native. Mirrors packages/ui/src/styles/globals.css
+ * (web) so both apps share one palette, type scale and motion feel.
+ * Source of truth: brand/kit/GUIDELINES.md and brand/prototype-site.
+ */
+
+@theme {
+  /* Brand palette: fixed, never changes with theme. bg-lime, text-ink, ... */
+  --color-lime: #64dd15;
+  --color-lime-deep: #2b7a00;
+  --color-lime-light: #b8f28a;
+  --color-lime-mist: #eafbd8;
+  --color-pink: #ffb3c8;
+  --color-pink-deep: #ff85ab;
+  --color-gold: #ffc233;
+  --color-ink: #2a1420;
+  --color-ink-muted: #573a4a;
+  --color-ink-night: #12070d;
+  --color-cream: #fbf7f0;
+
+  /*
+   * React Native needs one font file per weight, so each weight utility maps
+   * to its own family. Body: Inter. Headings and amounts: Bricolage Grotesque.
+   */
+  --font-normal: "Inter_400Regular";
+  --font-medium: "Inter_500Medium";
+  --font-semibold: "Inter_600SemiBold";
+  --font-bold: "Inter_700Bold";
+  --font-heading: "BricolageGrotesque_800ExtraBold";
+  --font-heading-bold: "BricolageGrotesque_700Bold";
+
+  /* Radii: 14px controls, 24px cards */
+  --radius: 0.875rem;
+  --field-radius: 0.875rem;
+  --radius-card: 24px;
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      --background: #fbf7f0;
+      --foreground: #2a1420;
+
+      --surface: #ffffff;
+      --surface-foreground: #2a1420;
+      --surface-secondary: #eafbd8;
+      --surface-secondary-foreground: #2a1420;
+      --surface-tertiary: #f4efe6;
+      --surface-tertiary-foreground: #2a1420;
+
+      --overlay: #ffffff;
+      --overlay-foreground: #2a1420;
+      --backdrop: rgb(20 8 15 / 0.55);
+
+      --muted: #573a4a;
+
+      --default: rgb(42 20 32 / 0.07);
+      --default-foreground: #2a1420;
+
+      /* Primary action: Plum Ink in light, Paisa Lime in dark (same as web). */
+      --accent: #2a1420;
+      --accent-foreground: #ffffff;
+
+      --field-background: #ffffff;
+      --field-foreground: #2a1420;
+      --field-placeholder: #573a4a;
+      --field-border: rgb(42 20 32 / 0.2);
+
+      --success: #2b7a00;
+      --success-foreground: #ffffff;
+      --warning: #ffc233;
+      --warning-foreground: #2a1420;
+      --danger: #b4232f;
+      --danger-foreground: #ffffff;
+
+      --segment: #ffffff;
+      --segment-foreground: #2a1420;
+
+      --border: rgb(42 20 32 / 0.12);
+      --separator: rgb(42 20 32 / 0.16);
+      --focus: #2a1420;
+      --link: #2b7a00;
+
+      --surface-shadow: 0 1px 3px rgba(42, 20, 32, 0.06);
+      --overlay-shadow: 0 12px 32px rgba(42, 20, 32, 0.08);
+      --field-shadow: 0 0 0 1px rgba(42, 20, 32, 0.12);
+
+      /* PaisaSpend extras */
+      --brand-text: #2b7a00;
+      --chip: #ffffff;
+      --chip-foreground: #2a1420;
+      --surface-ink: #2a1420;
+    }
+
+    @variant dark {
+      --background: #190b13;
+      --foreground: #fbf7f0;
+
+      --surface: #25111c;
+      --surface-foreground: #fbf7f0;
+      --surface-secondary: #21111a;
+      --surface-secondary-foreground: #fbf7f0;
+      --surface-tertiary: #321827;
+      --surface-tertiary-foreground: #fbf7f0;
+
+      --overlay: #25111c;
+      --overlay-foreground: #fbf7f0;
+      --backdrop: rgb(0 0 0 / 0.6);
+
+      --muted: rgb(251 247 240 / 0.74);
+
+      --default: rgb(255 255 255 / 0.08);
+      --default-foreground: #fbf7f0;
+
+      --accent: #64dd15;
+      --accent-foreground: #2a1420;
+
+      --field-background: #25111c;
+      --field-foreground: #fbf7f0;
+      --field-placeholder: rgb(251 247 240 / 0.6);
+      --field-border: rgb(255 255 255 / 0.2);
+
+      --success: #64dd15;
+      --success-foreground: #2a1420;
+      --warning: #ffc233;
+      --warning-foreground: #2a1420;
+      --danger: #ff6b7a;
+      --danger-foreground: #2a1420;
+
+      --segment: #321827;
+      --segment-foreground: #fbf7f0;
+
+      --border: rgb(255 255 255 / 0.14);
+      --separator: rgb(255 255 255 / 0.18);
+      --focus: #fbf7f0;
+      --link: #64dd15;
+
+      --surface-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --overlay-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+
+      --brand-text: #64dd15;
+      --chip: #2f1725;
+      --chip-foreground: #fbf7f0;
+      --surface-ink: #12070d;
+    }
+  }
+}
+
+@theme inline {
+  --color-brand-text: var(--brand-text);
+  --color-chip: var(--chip);
+  --color-chip-foreground: var(--chip-foreground);
+  --color-surface-ink: var(--surface-ink);
+}

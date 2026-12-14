@@ -88,8 +88,8 @@ function SignIn() {
   });
 
   return (
-    <Surface variant="secondary" className="p-4 rounded-lg">
-      <Text className="text-foreground font-medium mb-4">Sign In</Text>
+    <Surface variant="default" className="rounded-[24px] border border-border p-5">
+      <Text className="mb-4 font-heading text-[22px] text-foreground">Sign In</Text>
 
       <form.Subscribe
         selector={(state) => ({
