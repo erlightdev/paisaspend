@@ -18,22 +18,23 @@ function AnnouncementBar() {
 	return (
 		<section
 			aria-label="Early access announcement"
-			className="bg-surface-ink border-b border-white/12 text-sm text-white"
+			className="bg-surface-ink border-b border-white/12 text-sm text-white max-sm:text-[13px]"
 		>
-			<div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-2.5 px-[clamp(20px,3.5vw,40px)] py-1.75 text-center">
-				<span className="rounded-pill bg-lime font-heading text-ink px-2.5 py-0.75 text-[11px] font-extrabold tracking-[0.08em] uppercase">
-					Early Access
+			<div className="mx-auto flex max-w-[1200px] items-center justify-center gap-2.5 px-[clamp(16px,3.5vw,40px)] py-1.75 text-center whitespace-nowrap">
+				<span className="rounded-pill bg-lime font-heading text-ink px-2.5 py-0.75 text-[11px] font-extrabold tracking-[0.08em] uppercase max-sm:hidden">
+					Early access
 				</span>
-				<span>
-					PaisaSpend is open for early access on iOS &amp; Android — first 1,000
-					members get a golden pig badge.
+				<span className="max-sm:hidden">
+					Now on iOS and Android. The first 1,000 members get a golden pig
+					badge.
 				</span>
+				<span className="sm:hidden">First 1,000 get a golden pig badge.</span>
 				<Link
 					to="/"
 					hash="waitlist"
 					className="font-heading text-gold focus-visible:outline-gold inline-flex items-center gap-1 rounded-sm font-bold no-underline hover:underline hover:underline-offset-3"
 				>
-					Claim your spot <span aria-hidden="true">→</span>
+					Join the waitlist <span aria-hidden="true">→</span>
 				</Link>
 			</div>
 		</section>
