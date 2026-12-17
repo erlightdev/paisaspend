@@ -72,6 +72,7 @@ export function PlatformOrgDialog({
 	const [slugTouched, setSlugTouched] = useState(false);
 	const [debouncedSlug, setDebouncedSlug] = useState("");
 	const [logo, setLogo] = useState("");
+	const [seatLimit, setSeatLimit] = useState("10");
 	const [ownerUserId, setOwnerUserId] = useState(currentUserId);
 	const [status, setStatus] = useState<"active" | "suspended" | "archived">(
 		"active",
@@ -127,6 +128,7 @@ export function PlatformOrgDialog({
 		setSlugTouched(true);
 		setLogo(detail.organization.logo ?? "");
 		setStatus(detail.organization.status);
+		setSeatLimit(String(detail.organization.seatLimit));
 		setConfirmSlug("");
 		const defaultCandidate = users.find(
 			(u) => !u.banned && !detail.members.some((m) => m.userId === u.id),
@@ -424,6 +426,7 @@ export function PlatformOrgDialog({
 										slug: slug.trim().toLowerCase(),
 										logo: logo.trim() || null,
 										status,
+										seatLimit: Number(seatLimit),
 									});
 								}}
 							>
@@ -500,12 +503,34 @@ export function PlatformOrgDialog({
 									classNames={{ field: "h-10 bg-background", input: "text-sm" }}
 								/>
 
+								<Input
+									id="plat-org-edit-seats"
+									label="Seat limit (members + pending invites)"
+									type="number"
+									inputMode="numeric"
+									min={1}
+									max={10000}
+									disabled={!canUpdateOrgs}
+									value={seatLimit}
+									onChange={(v) => setSeatLimit(v.replace(/\D/g, ""))}
+									classNames={{
+										field: "h-10 bg-background",
+										input: "text-sm tabular-nums",
+									}}
+								/>
+
 								{canUpdateOrgs && (
 									<div className="flex justify-end gap-2 pt-2 sm:col-span-2">
 										<Button
 											type="submit"
 											size="sm"
-											disabled={busy || !name.trim() || !slugValid}
+											disabled={
+												busy ||
+												!name.trim() ||
+												!slugValid ||
+												Number(seatLimit) < 1 ||
+												Number(seatLimit) > 10000
+											}
 											className="cursor-pointer rounded-full"
 										>
 											<Save className="size-3.5" />

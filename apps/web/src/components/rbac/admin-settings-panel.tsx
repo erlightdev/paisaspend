@@ -212,12 +212,14 @@ export function AdminSettingsPanel({
 								}}
 							/>
 							{slugPolicy && !slugPolicy.canChangeSlug ? (
-								<p className="text-muted-foreground flex items-center gap-1.5 text-xs tabular-nums">
-									<Lock className="size-3 shrink-0" />
-									Slug changes are limited to once every 14 days. Next change in{" "}
-									{slugPolicy.remainingDays}{" "}
-									{slugPolicy.remainingDays === 1 ? "day" : "days"} (
-									{slugPolicy.nextAllowedAt.toISOString().slice(0, 10)}).
+								<p className="text-muted-foreground flex items-start gap-1.5 text-xs tabular-nums">
+									<Lock className="mt-0.5 size-3 shrink-0" />
+									<span>
+										Editable in {slugPolicy.remainingDays}{" "}
+										{slugPolicy.remainingDays === 1 ? "day" : "days"} (
+										{slugPolicy.nextAllowedAt.toISOString().slice(0, 10)}) ·
+										14-day limit
+									</span>
 								</p>
 							) : isSlugModified ? (
 								slugAvailabilityQuery.isFetching ? (
@@ -240,7 +242,7 @@ export function AdminSettingsPanel({
 								) : null
 							) : (
 								<p className="text-muted-foreground text-xs">
-									Can be updated once every 14 days.
+									Editable once every 14 days.
 								</p>
 							)}
 						</div>

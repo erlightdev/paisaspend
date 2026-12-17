@@ -1,7 +1,6 @@
 import { Checkbox } from "@paisaspend/ui/components/motion/checkbox";
 import { Tooltip } from "@paisaspend/ui/components/motion/tooltip";
-import { cn } from "@paisaspend/ui/lib/utils";
-import { Check, Minus } from "lucide-react";
+import { Check } from "lucide-react";
 
 import {
 	MATRIX_ACTIONS,
@@ -45,17 +44,14 @@ export function PermissionMatrix({
 	}
 
 	return (
-		<section
-			aria-label={caption}
-			className="border-border bg-card overflow-x-auto rounded-2xl border"
-		>
-			<table className="w-full min-w-[540px] border-collapse text-left text-sm">
+		<section aria-label={caption} className="-mx-1 overflow-x-auto px-1">
+			<table className="w-full min-w-[380px] border-collapse text-left text-sm">
 				<caption className="sr-only">{caption}</caption>
-				<thead className="bg-muted/60 border-border sticky top-0 z-10 border-b">
-					<tr>
+				<thead>
+					<tr className="border-border border-b">
 						<th
 							scope="col"
-							className="text-muted-foreground px-4 py-2.5 text-xs font-semibold"
+							className="text-muted-foreground bg-card sticky left-0 py-2 pr-3 text-[11px] font-medium tracking-[0.08em] uppercase"
 						>
 							Module
 						</th>
@@ -63,22 +59,19 @@ export function PermissionMatrix({
 							<th
 								key={action}
 								scope="col"
-								className="text-muted-foreground px-3 py-2.5 text-center text-xs font-semibold"
+								className="text-muted-foreground w-[14%] px-0.5 py-2 text-center text-[11px] font-medium tracking-[0.08em] uppercase"
 							>
 								{actionLabels[action]}
 							</th>
 						))}
 					</tr>
 				</thead>
-				<tbody className="divide-border divide-y">
+				<tbody className="divide-border/60 divide-y">
 					{modules.map((mod) => (
-						<tr
-							key={mod}
-							className="hover:bg-muted/30 transition-colors duration-140 ease-out"
-						>
+						<tr key={mod}>
 							<th
 								scope="row"
-								className="text-foreground px-4 py-2.5 font-semibold whitespace-nowrap"
+								className="text-foreground bg-card sticky left-0 py-1.5 pr-3 text-sm font-medium whitespace-nowrap"
 							>
 								{mod}
 							</th>
@@ -86,15 +79,8 @@ export function PermissionMatrix({
 								const perm = lookup.get(`${mod}::${action}`);
 								if (!perm) {
 									return (
-										<td
-											key={action}
-											className="text-muted-foreground px-3 py-2.5 text-center"
-										>
+										<td key={action} className="px-1 py-1.5 text-center">
 											<span className="sr-only">Not applicable</span>
-											<Minus
-												className="mx-auto size-3.5 opacity-40"
-												aria-hidden="true"
-											/>
 										</td>
 									);
 								}
@@ -107,7 +93,7 @@ export function PermissionMatrix({
 
 								if (editable && onToggle) {
 									return (
-										<td key={action} className="px-3 py-2.5 text-center">
+										<td key={action} className="px-1 py-1.5 text-center">
 											<Tooltip content={tooltipLabel} side="top" arrow>
 												<div className="inline-flex items-center justify-center">
 													<Checkbox
@@ -125,28 +111,25 @@ export function PermissionMatrix({
 								}
 
 								return (
-									<td key={action} className="px-3 py-2.5 text-center">
+									<td key={action} className="px-1 py-1.5 text-center">
 										<Tooltip content={perm.description} side="top" arrow>
-											{checked ? (
-												<span
-													className={cn(
-														"bg-success/15 text-success dark:bg-lime/15 dark:text-lime inline-flex size-6 items-center justify-center rounded-md",
-													)}
-												>
-													<Check className="size-3.5" aria-hidden="true" />
-													<span className="sr-only">Granted: {perm.key}</span>
-												</span>
-											) : (
-												<span className="text-muted-foreground inline-flex size-6 items-center justify-center">
-													<Minus
-														className="mx-auto size-3.5 opacity-50"
+											<span className="inline-flex size-6 items-center justify-center">
+												{checked ? (
+													<Check
+														className="text-success dark:text-lime size-4"
+														strokeWidth={2.5}
 														aria-hidden="true"
 													/>
-													<span className="sr-only">
-														Not granted: {perm.key}
-													</span>
+												) : (
+													<span
+														className="bg-muted-foreground/20 size-1 rounded-full"
+														aria-hidden="true"
+													/>
+												)}
+												<span className="sr-only">
+													{checked ? "Granted" : "Not granted"}: {perm.key}
 												</span>
-											)}
+											</span>
 										</Tooltip>
 									</td>
 								);
