@@ -392,7 +392,7 @@ export function AdminRolesPanel({
 										value={roleDescription}
 										disabled={!editableMatrix}
 										onChange={setRoleDescription}
-										placeholder="Can inspect reports and audit activity"
+										placeholder="Can inspect reports and manage member access"
 										className="sm:col-span-2"
 										classNames={{
 											label: "text-xs font-semibold",

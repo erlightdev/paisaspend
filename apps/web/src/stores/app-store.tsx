@@ -6,7 +6,6 @@ import {
 } from "@tanstack/react-store";
 import z from "zod";
 
-export type AuditViewScope = "organization" | "platform";
 export type MembersSubTab = "members" | "invitations";
 export type PlatformSubTab = "orgs" | "users" | "sessions";
 export type RbacRoleScope = "platform" | "organization" | "project";
@@ -21,8 +20,6 @@ export interface AppUiState {
 	rolesScope: RbacRoleScope;
 	membersSubTab: MembersSubTab;
 	platformTab: PlatformSubTab;
-	auditScope: AuditViewScope;
-	auditFilter: string;
 	lastAppPath: string;
 }
 
@@ -37,7 +34,6 @@ const PersistedUiSchema = z.object({
 	rolesScope: z.enum(["platform", "organization", "project"]).optional(),
 	membersSubTab: z.enum(["members", "invitations"]).optional(),
 	platformTab: z.enum(["orgs", "users", "sessions"]).optional(),
-	auditScope: z.enum(["organization", "platform"]).optional(),
 	lastAppPath: z.string().optional(),
 });
 
@@ -52,8 +48,6 @@ function createInitialState(): AppUiState {
 		rolesScope: "organization",
 		membersSubTab: "members",
 		platformTab: "orgs",
-		auditScope: "organization",
-		auditFilter: "",
 		lastAppPath: "/app/user",
 	};
 }
@@ -70,7 +64,6 @@ function saveToStorage(state: AppUiState) {
 			rolesScope: state.rolesScope,
 			membersSubTab: state.membersSubTab,
 			platformTab: state.platformTab,
-			auditScope: state.auditScope,
 			lastAppPath: state.lastAppPath,
 		};
 		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -190,18 +183,6 @@ export function createAppStore() {
 			setPlatformTab: (platformTab: PlatformSubTab) => {
 				updateAndPersist((prev) =>
 					prev.platformTab === platformTab ? prev : { ...prev, platformTab },
-				);
-			},
-
-			setAuditScope: (auditScope: AuditViewScope) => {
-				updateAndPersist((prev) =>
-					prev.auditScope === auditScope ? prev : { ...prev, auditScope },
-				);
-			},
-
-			setAuditFilter: (auditFilter: string) => {
-				setState((prev) =>
-					prev.auditFilter === auditFilter ? prev : { ...prev, auditFilter },
 				);
 			},
 

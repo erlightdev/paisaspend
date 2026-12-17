@@ -107,7 +107,7 @@ export function AdminPlatformPanel({
 	});
 	const supportSessionsQuery = useQuery({
 		...orpc.platform.listSupportSessions.queryOptions(),
-		enabled: canSupport || hasPerm(platformPermissions, "platform.audit.read"),
+		enabled: canSupport,
 	});
 
 	// Filter & search state
@@ -144,8 +144,7 @@ export function AdminPlatformPanel({
 	const activeTab: PlatformSubTab =
 		(requestedTab === "orgs" && canReadOrgs) ||
 		(requestedTab === "users" && canReadUsers) ||
-		(requestedTab === "sessions" &&
-			(canSupport || hasPerm(platformPermissions, "platform.audit.read")))
+		(requestedTab === "sessions" && canSupport)
 			? requestedTab
 			: canReadOrgs
 				? "orgs"
@@ -221,8 +220,7 @@ export function AdminPlatformPanel({
 	const assignablePlatformRoles = (platformRolesQuery.data ?? []).filter(
 		(r) => r.slug !== "platform_owner" || isPlatformOwner,
 	);
-	const canReadSessions =
-		canSupport || hasPerm(platformPermissions, "platform.audit.read");
+	const canReadSessions = canSupport;
 
 	const orgs = orgsQuery.data ?? [];
 	const users = usersQuery.data ?? [];
@@ -804,7 +802,7 @@ export function AdminPlatformPanel({
 								) : supportSessionsQuery.isError ? (
 									<PanelErrorState
 										title="Unable to load support sessions"
-										description="Could not retrieve audited support session history."
+										description="Could not retrieve support session history."
 										retrying={supportSessionsQuery.isFetching}
 										onRetry={() => supportSessionsQuery.refetch()}
 									/>
@@ -818,7 +816,7 @@ export function AdminPlatformPanel({
 											420,
 											Math.max(170, sessions.length * 60 + 52),
 										)}
-										emptyState="No audited support sessions recorded yet."
+										emptyState="No support sessions recorded yet."
 										className="rounded-xl"
 									/>
 								)}
@@ -859,8 +857,8 @@ export function AdminPlatformPanel({
 
 			<ConfirmDialog
 				open={Boolean(supportOrg)}
-				title={`Start audited support session for ${supportOrg?.name ?? ""}`}
-				description="Support sessions grant temporary, read-only visibility into this organization and are logged in both platform and tenant audit trails."
+				title={`Start support session for ${supportOrg?.name ?? ""}`}
+				description="Support sessions grant temporary, read-only visibility into this organization for troubleshooting."
 				confirmLabel="Start support session"
 				busy={startSupportMutation.isPending}
 				onClose={() => setSupportOrg(null)}

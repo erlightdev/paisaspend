@@ -1,6 +1,5 @@
 import type { AppRouterClient } from "@paisaspend/api/routers/index";
 import {
-	Activity,
 	FolderKanban,
 	Globe,
 	KeyRound,
@@ -57,7 +56,6 @@ export const ADMIN_ROUTE_PATHS = [
 	"/app/admin/members",
 	"/app/admin/roles",
 	"/app/admin/projects",
-	"/app/admin/audit",
 	"/app/admin/settings",
 	"/app/admin/platform",
 ] as const;
@@ -69,7 +67,6 @@ export type AdminRouteId =
 	| "members"
 	| "roles"
 	| "projects"
-	| "audit"
 	| "settings"
 	| "platform";
 
@@ -85,7 +82,6 @@ export const ADMIN_TAB_ICONS: Record<AdminRouteId, LucideIcon> = {
 	members: Users,
 	roles: KeyRound,
 	projects: FolderKanban,
-	audit: Activity,
 	settings: Settings,
 	platform: Globe,
 };
@@ -141,17 +137,6 @@ export function getAdminRoutes(
 			to: "/app/admin/projects",
 			label: "Projects",
 			icon: ADMIN_TAB_ICONS.projects,
-		});
-	}
-	if (
-		(activeOrg && hasPerm(orgPerms, "audit.read")) ||
-		hasPerm(platPerms, "platform.audit.read")
-	) {
-		list.push({
-			id: "audit",
-			to: "/app/admin/audit",
-			label: "Audit Logs",
-			icon: ADMIN_TAB_ICONS.audit,
 		});
 	}
 	if (

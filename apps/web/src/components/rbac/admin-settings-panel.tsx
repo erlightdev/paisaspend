@@ -377,7 +377,7 @@ export function AdminSettingsPanel({
 			<ConfirmDialog
 				open={confirmTransferOpen}
 				title="Confirm ownership transfer"
-				description="This transfers full Organization Owner permissions to the selected member and records an audit event."
+				description="This transfers full Organization Owner permissions to the selected member."
 				confirmLabel="Transfer ownership"
 				busy={transferMutation.isPending}
 				onClose={() => setConfirmTransferOpen(false)}

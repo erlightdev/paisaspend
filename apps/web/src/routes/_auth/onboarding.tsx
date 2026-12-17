@@ -8,7 +8,7 @@ import { StatefulButton } from "@paisaspend/ui/components/motion/button/stateful
 import { Input } from "@paisaspend/ui/components/motion/input";
 import { cn } from "@paisaspend/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import {
 	AlertCircle,
 	ArrowLeft,
@@ -21,12 +21,21 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { AuthShell } from "@/components/auth/auth-shell";
-import { authClient } from "@/lib/auth-client";
+import { ensureSessionRbacContext } from "@/lib/rbac-guard";
+import { useSignOut } from "@/lib/use-sign-out";
 import { orpc } from "@/utils/orpc";
 
 export const Route = createFileRoute("/_auth/onboarding")({
-	loader: ({ context }) =>
-		context.queryClient.prefetchQuery(context.orpc.rbac.context.queryOptions()),
+	beforeLoad: async ({ context }) => {
+		const rbac = await ensureSessionRbacContext(
+			context.queryClient,
+			context.orpc,
+			context.session.user.id,
+		);
+		if (rbac.user.onboardingCompletedAt) {
+			throw redirect({ to: "/app/user", replace: true });
+		}
+	},
 	component: OnboardingPage,
 });
 
@@ -47,6 +56,7 @@ const ONBOARDING_INPUT_CLASS = {
 function OnboardingPage() {
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
+	const signOut = useSignOut("/login");
 	const rbacQuery = useQuery(orpc.rbac.context.queryOptions());
 	const rbac = rbacQuery.data;
 
@@ -195,8 +205,7 @@ function OnboardingPage() {
 					size="sm"
 					className="cursor-pointer gap-1.5"
 					onClick={async () => {
-						await authClient.signOut();
-						navigate({ to: "/login", replace: true });
+						await signOut();
 					}}
 				>
 					<LogOut className="size-3.5" />
