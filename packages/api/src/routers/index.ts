@@ -1,12 +1,13 @@
 import type { RouterClient } from "@orpc/server";
 
 import { protectedProcedure, publicProcedure } from "../index";
+import { accountRouter } from "./account";
+import { inviteLinksRouter } from "./invite-links";
 import { membersRouter } from "./members";
 import { onboardingRouter } from "./onboarding";
 import { organizationRouter } from "./organization";
 import { platformRouter } from "./platform";
 import { projectsRouter } from "./projects";
-import { accountRouter } from "./account";
 import { rbacRouter } from "./rbac";
 import { rolesRouter } from "./roles";
 
@@ -26,6 +27,7 @@ export const appRouter = {
 	platform: platformRouter,
 	organization: organizationRouter,
 	members: membersRouter,
+	inviteLinks: inviteLinksRouter,
 	roles: rolesRouter,
 	projects: projectsRouter,
 };

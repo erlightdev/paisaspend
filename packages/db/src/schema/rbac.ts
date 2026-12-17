@@ -282,6 +282,32 @@ export const auditLogs = pgTable(
 	],
 );
 
+/**
+ * One shareable join link per organization. Anyone signed in who opens it
+ * joins with `roleId`, while the link is enabled, unexpired and seats remain.
+ */
+export const organizationInviteLinks = pgTable("organization_invite_links", {
+	id: text("id").primaryKey(),
+	organizationId: text("organization_id")
+		.notNull()
+		.unique()
+		.references(() => organization.id, { onDelete: "cascade" }),
+	token: text("token").notNull().unique(),
+	roleId: text("role_id")
+		.notNull()
+		.references(() => roles.id, { onDelete: "cascade" }),
+	enabled: boolean("enabled").default(true).notNull(),
+	expiresAt: timestamp("expires_at").notNull(),
+	createdBy: text("created_by").references(() => user.id, {
+		onDelete: "set null",
+	}),
+	createdAt: timestamp("created_at").defaultNow().notNull(),
+	updatedAt: timestamp("updated_at")
+		.defaultNow()
+		.$onUpdate(() => /* @__PURE__ */ new Date())
+		.notNull(),
+});
+
 export const rbacRelations = defineRelationsPart(
 	{
 		user,

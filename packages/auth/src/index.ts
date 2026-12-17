@@ -19,6 +19,7 @@ import { and, eq } from "drizzle-orm";
 import { describeDevice } from "./device";
 import {
 	deleteAccountEmail,
+	emailChangedEmail,
 	magicLinkEmail,
 	newLoginEmail,
 	noAccountEmail,
@@ -585,6 +586,20 @@ export function createAuth(
 							: { data: user };
 					},
 				},
+				update: {
+					// After a confirmed email change, tell the OLD address, so an
+					// owner whose account was taken over hears about it.
+					after: async (updated, ctx) => {
+						if (ctx?.path !== "/email-otp/change-email") return;
+						const oldEmail = ctx.context.session?.user.email;
+						const newEmail = (updated as { email?: string }).email;
+						if (!oldEmail || !newEmail || oldEmail === newEmail) return;
+						sendInBackground("email changed", {
+							to: oldEmail,
+							...emailChangedEmail(emailContext, newEmail),
+						});
+					},
+				},
 			},
 		},
 		session: {
@@ -610,6 +625,8 @@ export function createAuth(
 				"/email-otp/send-verification-otp": { window: 15 * 60, max: 5 },
 				"/sign-in/email-otp": { window: 15 * 60, max: 10 },
 				"/delete-user": { window: 15 * 60, max: 3 },
+				"/email-otp/request-email-change": { window: 15 * 60, max: 5 },
+				"/email-otp/change-email": { window: 15 * 60, max: 10 },
 			},
 		},
 		// Google is enabled only when both credentials are set, so local setups
@@ -665,6 +682,9 @@ export function createAuth(
 				expiresIn: 10 * 60,
 				allowedAttempts: 5,
 				storeOTP: "hashed",
+				// Changing email sends a code to the new address; the change only
+				// happens once that code is entered, so the new inbox is proven.
+				changeEmail: { enabled: true },
 				sendVerificationOTP: async ({ email, otp, type }) => {
 					if (type === "sign-in") {
 						sendInBackground("login code", {
@@ -676,8 +696,13 @@ export function createAuth(
 							to: email,
 							...verifyEmailCodeEmail(emailContext, otp),
 						});
+					} else if (type === "change-email") {
+						sendInBackground("change email code", {
+							to: email,
+							...verifyEmailCodeEmail(emailContext, otp),
+						});
 					}
-					// Other OTP types (password reset, email change) aren't used.
+					// Password reset by code isn't used.
 				},
 			}),
 			admin({

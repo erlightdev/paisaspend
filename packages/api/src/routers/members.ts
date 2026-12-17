@@ -26,6 +26,7 @@ import {
 	assertNotLastOrganizationOwner,
 	requireOrganizationPermission,
 } from "../rbac/evaluator";
+import { assertSeatAvailable, getSeatUsage } from "../rbac/seats";
 
 export const membersRouter = {
 	list: protectedProcedure
@@ -122,6 +123,7 @@ export const membersRouter = {
 					roles: rolesByUser.get(m.userId) ?? [],
 				})),
 				invitations: filteredInvites,
+				seats: await getSeatUsage(context.db, input.organizationId),
 			};
 		}),
 
@@ -215,6 +217,11 @@ export const membersRouter = {
 					message: "This user is already a member of the organization.",
 				});
 			}
+
+			// A replaced invitation to the same email gives its seat back.
+			await assertSeatAvailable(context.db, input.organizationId, {
+				exceptEmail: input.replaceExisting ? normalizedEmail : undefined,
+			});
 
 			const roleSummary = targetRoles.map((r) => r.slug).join(",");
 			const expiresAt = new Date(

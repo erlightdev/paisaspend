@@ -25,6 +25,8 @@ export const user = pgTable("user", {
 	name: text("name").notNull(),
 	firstName: text("first_name"),
 	lastName: text("last_name"),
+	/** Optional public handle, lowercase; unique when set. */
+	username: text("username").unique(),
 	gender: text("gender").$type<UserGender>(),
 	onboardingCompletedAt: timestamp("onboarding_completed_at"),
 	/** When the user accepted the Terms and Privacy Policy at sign-up. */
@@ -43,6 +45,29 @@ export const user = pgTable("user", {
 		.$onUpdate(() => /* @__PURE__ */ new Date())
 		.notNull(),
 });
+
+/**
+ * Which optional emails a user wants. Security emails (sign-in alerts,
+ * password and 2FA changes) are always sent, so they have no column.
+ * No row means every default below.
+ */
+export const userNotificationPreferences = pgTable(
+	"user_notification_preferences",
+	{
+		userId: text("user_id")
+			.primaryKey()
+			.references(() => user.id, { onDelete: "cascade" }),
+		weeklySummary: boolean("weekly_summary").default(true).notNull(),
+		billReminders: boolean("bill_reminders").default(true).notNull(),
+		budgetAlerts: boolean("budget_alerts").default(true).notNull(),
+		workspaceActivity: boolean("workspace_activity").default(true).notNull(),
+		productUpdates: boolean("product_updates").default(false).notNull(),
+		updatedAt: timestamp("updated_at")
+			.defaultNow()
+			.$onUpdate(() => /* @__PURE__ */ new Date())
+			.notNull(),
+	},
+);
 
 export const session = pgTable(
 	"session",
@@ -121,6 +146,8 @@ export const organization = pgTable(
 			onDelete: "set null",
 		}),
 		slugUpdatedAt: timestamp("slug_updated_at"),
+		/** Members plus pending invitations may not exceed this. */
+		seatLimit: integer("seat_limit").default(10).notNull(),
 		createdAt: timestamp("created_at").defaultNow().notNull(),
 		updatedAt: timestamp("updated_at")
 			.defaultNow()
