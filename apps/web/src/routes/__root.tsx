@@ -18,6 +18,7 @@ import { type AppStore, AppStoreProvider } from "@/stores/app-store";
 import type { orpc } from "@/utils/orpc";
 
 import Header from "../components/header";
+import { SiteFooter } from "../components/home/site-footer";
 
 import appCss from "../index.css?url";
 export interface RouterAppContext {
@@ -147,6 +148,8 @@ function RootDocument() {
 									<Outlet />
 								</main>
 							)}
+							{/* Same footer on every marketing page, never inside the app or auth screens. */}
+							{!hideSiteHeader && <SiteFooter />}
 						</div>
 						<Toaster richColors />
 					</ThemeProvider>

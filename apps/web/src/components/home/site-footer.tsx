@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import { LEGAL_DOCS, legalPath } from "../legal/legal-content";
 import Logo from "../logo";
 import { Wrap } from "./wrap";
 
@@ -38,6 +39,26 @@ export function SiteFooter() {
 						))}
 					</nav>
 				</div>
+				<nav
+					aria-label="Legal"
+					className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-white/14 py-6"
+				>
+					{LEGAL_DOCS.map((doc) => (
+						<Link
+							key={doc.slug}
+							to={legalPath(doc.slug)}
+							className="hover:text-lime text-sm text-white/70 no-underline transition-colors duration-140 ease-out"
+						>
+							{doc.label}
+						</Link>
+					))}
+					<Link
+						to="/legal"
+						className="hover:text-lime text-sm font-semibold text-white/88 no-underline transition-colors duration-140 ease-out"
+					>
+						All legal
+					</Link>
+				</nav>
 				<div className="flex flex-wrap items-center justify-between gap-4 pt-6 text-sm text-white/65">
 					<span>
 						© {new Date().getFullYear()} PaisaSpend. All rights reserved.
