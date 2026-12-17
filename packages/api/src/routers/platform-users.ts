@@ -19,6 +19,7 @@ import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import z from "zod";
 
 import { protectedProcedure } from "../index";
+import { getAccountDeletionBlockers } from "../rbac/account-deletion";
 import { recordAuditLog } from "../rbac/audit";
 import { syncMemberRoleSummary } from "../rbac/bootstrap";
 import { SYSTEM_ROLE_IDS } from "../rbac/catalog";
@@ -795,67 +796,24 @@ export const platformUserProcedures = {
 				});
 			}
 
-			const targetAuth = await assertCanEditPlatformTarget(
+			await assertCanEditPlatformTarget(context.db, actorAuth, input.userId);
+
+			// Same rules as self-service deletion: no ownerless organizations and
+			// never the last Platform Owner.
+			const blockers = await getAccountDeletionBlockers(
 				context.db,
-				actorAuth,
 				input.userId,
 			);
-			if (
-				targetAuth.isPlatformOwner &&
-				(await countPlatformOwners(context.db)) <= 1
-			) {
+			if (blockers.isLastPlatformOwner) {
 				throw new ORPCError("BAD_REQUEST", {
 					message: "Cannot delete the last Platform Owner.",
 				});
 			}
-
-			// Protect organizations from becoming ownerless
-			const ownedOrgs = await context.db
-				.select({
-					organizationId: memberRoleAssignments.organizationId,
-					orgName: organization.name,
-				})
-				.from(memberRoleAssignments)
-				.innerJoin(
-					organization,
-					eq(memberRoleAssignments.organizationId, organization.id),
-				)
-				.where(
-					and(
-						eq(memberRoleAssignments.userId, input.userId),
-						eq(memberRoleAssignments.scope, "organization"),
-						eq(memberRoleAssignments.roleId, SYSTEM_ROLE_IDS.ORG_OWNER),
-					),
-				);
-
-			for (const owned of ownedOrgs) {
-				if (!owned.organizationId) continue;
-				const otherOwners = await context.db
-					.select({ userId: memberRoleAssignments.userId })
-					.from(memberRoleAssignments)
-					.innerJoin(
-						member,
-						and(
-							eq(member.organizationId, owned.organizationId),
-							eq(member.userId, memberRoleAssignments.userId),
-						),
-					)
-					.where(
-						and(
-							eq(memberRoleAssignments.organizationId, owned.organizationId),
-							eq(memberRoleAssignments.scope, "organization"),
-							eq(memberRoleAssignments.roleId, SYSTEM_ROLE_IDS.ORG_OWNER),
-							eq(member.status, "active"),
-							ne(memberRoleAssignments.userId, input.userId),
-						),
-					)
-					.limit(1);
-
-				if (otherOwners.length === 0) {
-					throw new ORPCError("BAD_REQUEST", {
-						message: `Transfer ownership or delete "${owned.orgName}" before deleting this user.`,
-					});
-				}
+			const [soleOwned] = blockers.soleOwnedOrganizations;
+			if (soleOwned) {
+				throw new ORPCError("BAD_REQUEST", {
+					message: `Transfer ownership or delete "${soleOwned.name}" before deleting this user.`,
+				});
 			}
 
 			await context.db.transaction(async (tx) => {

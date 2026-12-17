@@ -12,6 +12,7 @@ import z from "zod";
 
 import { protectedProcedure } from "../index";
 import { recordAuditLog } from "../rbac/audit";
+import { isCatalogPermissionKey } from "../rbac/catalog";
 import {
 	assertCanGrantPermissions,
 	requireOrganizationPermission,
@@ -19,6 +20,31 @@ import {
 } from "../rbac/evaluator";
 
 const slugRegex = /^[a-z0-9]+(?:_[a-z0-9]+|-?[a-z0-9]+)*$/;
+
+async function resolveCatalogPermissions(
+	db: Parameters<typeof requirePlatformPermission>[0],
+	scope: "platform" | "organization" | "project",
+	keys: readonly string[],
+) {
+	const uniqueKeys = [...new Set(keys)];
+	if (uniqueKeys.some((key) => !isCatalogPermissionKey(scope, key))) {
+		throw new ORPCError("BAD_REQUEST", {
+			message: "One or more permissions do not exist in this scope.",
+		});
+	}
+	const validPerms = await db
+		.select()
+		.from(permissions)
+		.where(
+			and(eq(permissions.scope, scope), inArray(permissions.key, uniqueKeys)),
+		);
+	if (validPerms.length !== uniqueKeys.length) {
+		throw new ORPCError("BAD_REQUEST", {
+			message: "One or more permissions do not exist in this scope.",
+		});
+	}
+	return { uniqueKeys, validPerms };
+}
 
 export const rolesRouter = {
 	list: protectedProcedure
@@ -116,6 +142,7 @@ export const rolesRouter = {
 
 			const permsByRole = new Map<string, string[]>();
 			for (const link of permLinks) {
+				if (!isCatalogPermissionKey(input.scope, link.permissionKey)) continue;
 				const arr = permsByRole.get(link.roleId) ?? [];
 				arr.push(link.permissionKey);
 				permsByRole.set(link.roleId, arr);
@@ -200,22 +227,11 @@ export const rolesRouter = {
 				isTopOwner = orgAuth.isOrganizationOwner;
 			}
 
-			const uniqueKeys = [...new Set(input.permissionKeys)];
-			const validPerms = await context.db
-				.select()
-				.from(permissions)
-				.where(
-					and(
-						eq(permissions.scope, input.scope),
-						inArray(permissions.key, uniqueKeys),
-					),
-				);
-
-			if (validPerms.length !== uniqueKeys.length) {
-				throw new ORPCError("BAD_REQUEST", {
-					message: "One or more permissions do not exist in this scope.",
-				});
-			}
+			const { uniqueKeys, validPerms } = await resolveCatalogPermissions(
+				context.db,
+				input.scope,
+				input.permissionKeys,
+			);
 
 			if (input.scope !== "project") {
 				assertCanGrantPermissions(actorPermissions, uniqueKeys, isTopOwner);
@@ -370,28 +386,22 @@ export const rolesRouter = {
 				)
 				.where(eq(rolePermissions.roleId, existing.id));
 
-			const uniqueKeys = [...new Set(input.permissionKeys)];
-			const validPerms = await context.db
-				.select()
-				.from(permissions)
-				.where(
-					and(
-						eq(permissions.scope, existing.scope),
-						inArray(permissions.key, uniqueKeys),
-					),
-				);
-
-			if (validPerms.length !== uniqueKeys.length) {
-				throw new ORPCError("BAD_REQUEST", {
-					message: "One or more permissions are invalid for this role scope.",
-				});
-			}
+			const { uniqueKeys, validPerms } = await resolveCatalogPermissions(
+				context.db,
+				existing.scope,
+				input.permissionKeys,
+			);
 
 			if (existing.scope !== "project") {
 				// Prevent modifying a role that holds permissions actor lacks, or elevating it
 				assertCanGrantPermissions(
 					actorPermissions,
-					[...existingPermRows.map((p) => p.key), ...uniqueKeys],
+					[
+						...existingPermRows
+							.map((p) => p.key)
+							.filter((k) => isCatalogPermissionKey(existing.scope, k)),
+						...uniqueKeys,
+					],
 					isTopOwner,
 				);
 			}

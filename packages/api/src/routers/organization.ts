@@ -1,12 +1,7 @@
 import { ORPCError } from "@orpc/server";
-import {
-	member,
-	organization,
-	session,
-	user,
-} from "@paisaspend/db/schema/auth";
-import { auditLogs, memberRoleAssignments } from "@paisaspend/db/schema/rbac";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { member, organization, session } from "@paisaspend/db/schema/auth";
+import { memberRoleAssignments } from "@paisaspend/db/schema/rbac";
+import { and, eq, isNull } from "drizzle-orm";
 import z from "zod";
 
 import { protectedProcedure } from "../index";
@@ -425,45 +420,5 @@ export const organizationRouter = {
 			});
 
 			return { success: true, mode: input.mode };
-		}),
-
-	listAuditLogs: protectedProcedure
-		.input(
-			z.object({
-				organizationId: z.string().min(1),
-				limit: z.number().int().min(1).max(200).default(75),
-			}),
-		)
-		.handler(async ({ context, input }) => {
-			await requireOrganizationPermission(
-				context.db,
-				context.user.id,
-				input.organizationId,
-				"audit.read",
-				{ readOnly: true },
-			);
-
-			const rows = await context.db
-				.select({
-					id: auditLogs.id,
-					scope: auditLogs.scope,
-					action: auditLogs.action,
-					targetType: auditLogs.targetType,
-					targetId: auditLogs.targetId,
-					projectId: auditLogs.projectId,
-					supportSessionId: auditLogs.supportSessionId,
-					metadata: auditLogs.metadata,
-					ipAddress: auditLogs.ipAddress,
-					createdAt: auditLogs.createdAt,
-					actorName: user.name,
-					actorEmail: user.email,
-				})
-				.from(auditLogs)
-				.leftJoin(user, eq(auditLogs.actorUserId, user.id))
-				.where(eq(auditLogs.organizationId, input.organizationId))
-				.orderBy(desc(auditLogs.createdAt))
-				.limit(input.limit);
-
-			return rows;
 		}),
 };

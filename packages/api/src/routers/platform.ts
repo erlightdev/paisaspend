@@ -1,11 +1,7 @@
 import crypto from "node:crypto";
 import { ORPCError } from "@orpc/server";
 import { organization, session, user } from "@paisaspend/db/schema/auth";
-import {
-	auditLogs,
-	projects,
-	supportSessions,
-} from "@paisaspend/db/schema/rbac";
+import { projects, supportSessions } from "@paisaspend/db/schema/rbac";
 import { and, count, desc, eq, gt } from "drizzle-orm";
 import z from "zod";
 
@@ -24,7 +20,7 @@ export const platformRouter = {
 		if (
 			!auth.permissions.has("platform.organizations.read") &&
 			!auth.permissions.has("platform.users.read") &&
-			!auth.permissions.has("platform.audit.read")
+			!auth.permissions.has("platform.support.access")
 		) {
 			throw new ORPCError("FORBIDDEN", {
 				message: "Missing platform overview permissions.",
@@ -195,10 +191,7 @@ export const platformRouter = {
 
 	listSupportSessions: protectedProcedure.handler(async ({ context }) => {
 		const auth = await getPlatformAuthorization(context.db, context.user.id);
-		if (
-			!auth.permissions.has("platform.support.access") &&
-			!auth.permissions.has("platform.audit.read")
-		) {
+		if (!auth.permissions.has("platform.support.access")) {
 			throw new ORPCError("FORBIDDEN", {
 				message: "Missing support session visibility permission.",
 			});
@@ -227,43 +220,4 @@ export const platformRouter = {
 			.orderBy(desc(supportSessions.createdAt))
 			.limit(50);
 	}),
-
-	listAuditLogs: protectedProcedure
-		.input(
-			z
-				.object({
-					scope: z.enum(["platform", "organization", "project"]).optional(),
-					limit: z.number().int().min(1).max(200).default(75),
-				})
-				.optional(),
-		)
-		.handler(async ({ context, input }) => {
-			await requirePlatformPermission(
-				context.db,
-				context.user.id,
-				"platform.audit.read",
-			);
-
-			return context.db
-				.select({
-					id: auditLogs.id,
-					scope: auditLogs.scope,
-					action: auditLogs.action,
-					targetType: auditLogs.targetType,
-					targetId: auditLogs.targetId,
-					organizationId: auditLogs.organizationId,
-					projectId: auditLogs.projectId,
-					supportSessionId: auditLogs.supportSessionId,
-					metadata: auditLogs.metadata,
-					ipAddress: auditLogs.ipAddress,
-					createdAt: auditLogs.createdAt,
-					actorName: user.name,
-					actorEmail: user.email,
-				})
-				.from(auditLogs)
-				.leftJoin(user, eq(auditLogs.actorUserId, user.id))
-				.where(input?.scope ? eq(auditLogs.scope, input.scope) : undefined)
-				.orderBy(desc(auditLogs.createdAt))
-				.limit(input?.limit ?? 75);
-		}),
 };

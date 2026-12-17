@@ -6,6 +6,7 @@ import { onboardingRouter } from "./onboarding";
 import { organizationRouter } from "./organization";
 import { platformRouter } from "./platform";
 import { projectsRouter } from "./projects";
+import { accountRouter } from "./account";
 import { rbacRouter } from "./rbac";
 import { rolesRouter } from "./roles";
 
@@ -19,6 +20,7 @@ export const appRouter = {
 			user: context.session?.user,
 		};
 	}),
+	account: accountRouter,
 	rbac: rbacRouter,
 	onboarding: onboardingRouter,
 	platform: platformRouter,

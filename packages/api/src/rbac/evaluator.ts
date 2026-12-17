@@ -21,6 +21,7 @@ import {
 import { and, eq, gt, isNull } from "drizzle-orm";
 
 import {
+	isCatalogPermissionKey,
 	ORG_TO_PROJECT_INHERITED_PERMISSIONS,
 	SUPPORT_SESSION_ORG_PERMISSIONS,
 	SUPPORT_SESSION_PROJECT_PERMISSIONS,
@@ -167,7 +168,11 @@ export async function getPlatformAuthorization(
 	return {
 		roleIds,
 		roleSlugs,
-		permissions: new Set(permRows.map((p) => p.key)),
+		permissions: new Set(
+			permRows
+				.map((p) => p.key)
+				.filter((key) => isCatalogPermissionKey("platform", key)),
+		),
 		isPlatformOwner: roleIds.includes(SYSTEM_ROLE_IDS.PLATFORM_OWNER),
 	};
 }
@@ -288,7 +293,11 @@ export async function getOrganizationAuthorization(
 			memberStatus: orgMember.status,
 			roleIds,
 			roleSlugs,
-			permissions: new Set(permRows.map((p) => p.key)),
+			permissions: new Set(
+				permRows
+					.map((p) => p.key)
+					.filter((key) => isCatalogPermissionKey("organization", key)),
+			),
 			isOrganizationOwner: roleIds.includes(SYSTEM_ROLE_IDS.ORG_OWNER),
 			supportSessionId: null,
 		};

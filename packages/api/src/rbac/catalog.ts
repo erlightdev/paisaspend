@@ -121,17 +121,10 @@ export const PERMISSION_CATALOG: readonly PermissionDef[] = [
 	),
 	p(
 		"platform",
-		"platform.audit.read",
-		"Platform Support & Audit",
-		"read",
-		"View platform-wide security audit logs",
-	),
-	p(
-		"platform",
 		"platform.support.access",
-		"Platform Support & Audit",
+		"Platform Support",
 		"manage",
-		"Start and manage audited tenant support sessions",
+		"Start and manage tenant support sessions",
 	),
 
 	// Organization scope
@@ -303,13 +296,6 @@ export const PERMISSION_CATALOG: readonly PermissionDef[] = [
 		"manage",
 		"Manage organization billing and plan",
 	),
-	p(
-		"organization",
-		"audit.read",
-		"Audit",
-		"read",
-		"View organization audit logs",
-	),
 
 	// Project scope
 	p(
@@ -383,6 +369,14 @@ const allKeysForScope = (scope: RbacScope) =>
 		(item) => item.key,
 	);
 
+const ACTIVE_PERMISSION_IDS = new Set(
+	PERMISSION_CATALOG.map((item) => `${item.scope}:${item.key}`),
+);
+
+export function isCatalogPermissionKey(scope: RbacScope, key: string): boolean {
+	return ACTIVE_PERMISSION_IDS.has(`${scope}:${key}`);
+}
+
 export const SYSTEM_ROLES: readonly SystemRoleDef[] = [
 	// Platform system roles
 	{
@@ -412,7 +406,6 @@ export const SYSTEM_ROLES: readonly SystemRoleDef[] = [
 			"platform.users.ban",
 			"platform.roles.read",
 			"platform.roles.manage",
-			"platform.audit.read",
 			"platform.support.access",
 		],
 	},
@@ -421,8 +414,7 @@ export const SYSTEM_ROLES: readonly SystemRoleDef[] = [
 		scope: "platform",
 		slug: "platform_admin",
 		name: "Platform Admin",
-		description:
-			"Administers platform organizations, users, and audit monitoring.",
+		description: "Administers platform organizations and users.",
 		permissionKeys: [
 			"platform.organizations.read",
 			"platform.organizations.update",
@@ -431,7 +423,6 @@ export const SYSTEM_ROLES: readonly SystemRoleDef[] = [
 			"platform.users.update",
 			"platform.users.ban",
 			"platform.roles.read",
-			"platform.audit.read",
 		],
 	},
 	{
@@ -440,7 +431,7 @@ export const SYSTEM_ROLES: readonly SystemRoleDef[] = [
 		slug: "platform_support",
 		name: "Platform Support",
 		description:
-			"Read-only platform visibility with audited, time-boxed tenant support sessions.",
+			"Read-only platform visibility with time-boxed tenant support sessions.",
 		permissionKeys: [
 			"platform.organizations.read",
 			"platform.users.read",
@@ -486,7 +477,6 @@ export const SYSTEM_ROLES: readonly SystemRoleDef[] = [
 			"reports.read",
 			"reports.export",
 			"billing.read",
-			"audit.read",
 		],
 	},
 	{
@@ -560,14 +550,13 @@ export const ORG_TO_PROJECT_INHERITED_PERMISSIONS: Readonly<
 	"reports.export": ["reports.export"],
 };
 
-// Audited support sessions grant read-only diagnostic visibility into a tenant org.
+// Support sessions grant read-only diagnostic visibility into a tenant org.
 export const SUPPORT_SESSION_ORG_PERMISSIONS: readonly string[] = [
 	"organization.settings.read",
 	"organization.members.read",
 	"organization.roles.read",
 	"projects.read",
 	"reports.read",
-	"audit.read",
 ];
 
 export const SUPPORT_SESSION_PROJECT_PERMISSIONS: readonly string[] = [
@@ -603,7 +592,6 @@ export const ORG_ADMIN_CAPABLE_PERMISSIONS = [
 	"projects.update",
 	"projects.delete",
 	"projects.members.manage",
-	"audit.read",
 	"billing.manage",
 ] as const;
 
@@ -620,6 +608,5 @@ export const PLATFORM_ADMIN_CAPABLE_PERMISSIONS = [
 	"platform.users.ban",
 	"platform.roles.read",
 	"platform.roles.manage",
-	"platform.audit.read",
 	"platform.support.access",
 ] as const;
