@@ -8,23 +8,23 @@ import {
 	DropdownMenuTrigger,
 } from "@paisaspend/ui/components/motion/dropdown-menu";
 import { Skeleton } from "@paisaspend/ui/components/skeleton";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
 	ChevronDown,
+	KeyRound,
 	LayoutDashboard,
 	LogOut,
 	ShieldCheck,
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
-import { useAppStore } from "@/stores/app-store";
+import { useSignOut } from "@/lib/use-sign-out";
 import { orpc } from "@/utils/orpc";
 
 export default function UserMenu() {
 	const navigate = useNavigate();
-	const queryClient = useQueryClient();
-	const appStore = useAppStore();
+	const signOut = useSignOut("/");
 	const { data: session, isPending } = authClient.useSession();
 	const rbacQuery = useQuery({
 		...orpc.rbac.context.queryOptions(),
@@ -74,6 +74,10 @@ export default function UserMenu() {
 					<LayoutDashboard aria-hidden="true" />
 					User Dashboard
 				</DropdownMenuItem>
+				<DropdownMenuItem onSelect={() => navigate({ to: "/app/account" })}>
+					<KeyRound aria-hidden="true" />
+					Account security
+				</DropdownMenuItem>
 				{rbacQuery.data?.canAccessAdmin && (
 					<DropdownMenuItem onSelect={() => navigate({ to: "/app/admin" })}>
 						<ShieldCheck aria-hidden="true" />
@@ -84,17 +88,7 @@ export default function UserMenu() {
 				<DropdownMenuItem
 					tone="destructive"
 					onSelect={() => {
-						authClient.signOut({
-							fetchOptions: {
-								onSuccess: () => {
-									appStore.actions.resetSessionState();
-									queryClient.clear();
-									navigate({
-										to: "/",
-									});
-								},
-							},
-						});
+						void signOut();
 					}}
 				>
 					<LogOut aria-hidden="true" />

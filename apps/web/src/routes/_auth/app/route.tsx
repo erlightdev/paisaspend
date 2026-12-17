@@ -48,6 +48,7 @@ import {
 	createFileRoute,
 	Link,
 	Outlet,
+	redirect,
 	useNavigate,
 	useRouterState,
 } from "@tanstack/react-router";
@@ -56,6 +57,7 @@ import {
 	ChevronsUpDown,
 	Headphones,
 	Home,
+	KeyRound,
 	LayoutDashboard,
 	LogOut,
 	PanelLeft,
@@ -71,13 +73,22 @@ import { ConfirmDialog } from "@/components/rbac/confirm-dialog";
 import { StatusBadge } from "@/components/rbac/status-badge";
 import { getAdminRoutes, slugify } from "@/components/rbac/types";
 import ThemeToggle from "@/components/theme-toggle";
-import { authClient } from "@/lib/auth-client";
+import { ensureSessionRbacContext } from "@/lib/rbac-guard";
+import { useSignOut } from "@/lib/use-sign-out";
 import { useAppSelector, useAppStore } from "@/stores/app-store";
 import { orpc } from "@/utils/orpc";
 
 export const Route = createFileRoute("/_auth/app")({
-	loader: ({ context }) =>
-		context.queryClient.prefetchQuery(context.orpc.rbac.context.queryOptions()),
+	beforeLoad: async ({ context }) => {
+		const rbac = await ensureSessionRbacContext(
+			context.queryClient,
+			context.orpc,
+			context.session.user.id,
+		);
+		if (!rbac.user.onboardingCompletedAt) {
+			throw redirect({ to: "/onboarding", replace: true });
+		}
+	},
 	component: AppWorkspaceLayout,
 });
 
@@ -95,12 +106,14 @@ function AppWorkspaceLayout() {
 	const navigate = useNavigate();
 	const pathname = useRouterState({ select: (s) => s.location.pathname });
 	const appStore = useAppStore();
+	const signOut = useSignOut("/");
 	const sidebarOpen = useAppSelector((s) => s.sidebarOpen);
 	const adminOpen = useAppSelector((s) => s.adminMenuOpen);
 	const rbacQuery = useQuery(orpc.rbac.context.queryOptions());
 
 	const isAdminRoute = pathname.startsWith("/app/admin");
 	const isUserRoute = pathname.startsWith("/app/user");
+	const isAccountRoute = pathname.startsWith("/app/account");
 
 	const [createOrgOpen, setCreateOrgOpen] = useState(false);
 	const [orgName, setOrgName] = useState("");
@@ -314,6 +327,15 @@ function AppWorkspaceLayout() {
 											User View
 										</AnimatedSidebarMenuButton>
 									</AnimatedSidebarMenuItem>
+									<AnimatedSidebarMenuItem>
+										<AnimatedSidebarMenuButton
+											icon={<KeyRound className="size-4" />}
+											isActive={isAccountRoute}
+											onSelect={() => navigate({ to: "/app/account" })}
+										>
+											Account security
+										</AnimatedSidebarMenuButton>
+									</AnimatedSidebarMenuItem>
 								</AnimatedSidebarMenu>
 							</AnimatedSidebarGroupContent>
 						</AnimatedSidebarGroup>
@@ -379,15 +401,7 @@ function AppWorkspaceLayout() {
 								size="sm"
 								className="w-full justify-start rounded-full"
 								onClick={() => {
-									authClient.signOut({
-										fetchOptions: {
-											onSuccess: () => {
-												appStore.actions.resetSessionState();
-												queryClient.clear();
-												navigate({ to: "/" });
-											},
-										},
-									});
+									void signOut();
 								}}
 							>
 								<LogOut className="size-4" aria-hidden="true" />
@@ -442,6 +456,12 @@ function AppWorkspaceLayout() {
 										<LayoutDashboard aria-hidden="true" />
 										User View
 									</DropdownMenuItem>
+									<DropdownMenuItem
+										onSelect={() => navigate({ to: "/app/account" })}
+									>
+										<KeyRound aria-hidden="true" />
+										Account security
+									</DropdownMenuItem>
 									{rbac.canAccessAdmin && (
 										<DropdownMenuItem
 											onSelect={() => navigate({ to: "/app/admin" })}
@@ -454,15 +474,7 @@ function AppWorkspaceLayout() {
 									<DropdownMenuItem
 										tone="destructive"
 										onSelect={() => {
-											authClient.signOut({
-												fetchOptions: {
-													onSuccess: () => {
-														appStore.actions.resetSessionState();
-														queryClient.clear();
-														navigate({ to: "/" });
-													},
-												},
-											});
+											void signOut();
 										}}
 									>
 										<LogOut aria-hidden="true" />
