@@ -374,6 +374,16 @@
 		@apply bg-background font-sans text-foreground antialiased;
 		overflow-x: clip;
 	}
+	/*
+	 * Chrome paints an autofilled value with its own small system font until
+	 * the user first interacts with the page, so the text visibly jumps size
+	 * on the first click. Styling the first line keeps it on the input's font.
+	 */
+	input:-webkit-autofill::first-line {
+		font-family: inherit;
+		font-size: inherit;
+		font-weight: inherit;
+	}
 	h1,
 	h2,
 	h3 {
