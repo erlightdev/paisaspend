@@ -20,13 +20,16 @@ export function AuthShell({
 	footer,
 	showSocialAuth = true,
 	headerActions,
+	showLegalNote = true,
 }: {
 	title: string;
-	subtitle: string;
+	subtitle: ReactNode;
 	children: ReactNode;
 	footer?: ReactNode;
 	showSocialAuth?: boolean;
 	headerActions?: ReactNode;
+	/** Hide the footnote when the form has its own consent checkbox. */
+	showLegalNote?: boolean;
 }) {
 	return (
 		<div className="bg-background grid min-h-svh p-3 lg:h-svh lg:grid-cols-2 lg:gap-3">
@@ -82,10 +85,19 @@ export function AuthShell({
 					) : null}
 				</div>
 
-				<p className="text-muted-foreground text-center text-[13px]">
-					By continuing, you agree to PaisaSpend's terms of service and privacy
-					policy.
-				</p>
+				{showLegalNote ? (
+					<p className="text-muted-foreground text-center text-[13px]">
+						By continuing, you agree to our{" "}
+						<Link to="/terms" className="underline underline-offset-4">
+							Terms
+						</Link>{" "}
+						and{" "}
+						<Link to="/privacy" className="underline underline-offset-4">
+							Privacy Policy
+						</Link>
+						.
+					</p>
+				) : null}
 			</section>
 
 			<AuthShowcase className="max-lg:hidden lg:order-first" />
@@ -98,7 +110,7 @@ export function AuthSwitchLink({
 	to,
 	children,
 }: {
-	to: "/login" | "/sign-up";
+	to: "/login" | "/sign-up" | "/forgot-password" | "/email-login";
 	children: ReactNode;
 }) {
 	return (

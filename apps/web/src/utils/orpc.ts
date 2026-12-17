@@ -1,4 +1,4 @@
-import { createORPCClient } from "@orpc/client";
+import { createORPCClient, ORPCError } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import type { AppRouterClient } from "@paisaspend/api/routers/index";
@@ -7,10 +7,23 @@ import { toast } from "sonner";
 
 import { ENV } from "../env";
 
+/** Auth failures are final: retrying them only repeats the same 401/403. */
+function isAuthError(error: unknown): boolean {
+	return (
+		error instanceof ORPCError &&
+		(error.code === "UNAUTHORIZED" || error.code === "FORBIDDEN")
+	);
+}
+
 export function createQueryClient() {
 	return new QueryClient({
 		queryCache: new QueryCache({
 			onError: (error, query) => {
+				// A signed-out request is handled by the route guards; a toast
+				// with a retry button would only invite another 401.
+				if (error instanceof ORPCError && error.code === "UNAUTHORIZED") {
+					return;
+				}
 				toast.error(`Error: ${error.message}`, {
 					action: {
 						label: "retry",
@@ -21,7 +34,12 @@ export function createQueryClient() {
 				});
 			},
 		}),
-		defaultOptions: { queries: { staleTime: 60 * 1000 } },
+		defaultOptions: {
+			queries: {
+				staleTime: 60 * 1000,
+				retry: (failureCount, error) => !isAuthError(error) && failureCount < 3,
+			},
+		},
 	});
 }
 

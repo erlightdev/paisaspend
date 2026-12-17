@@ -2,10 +2,12 @@ import { Input } from "@paisaspend/ui/components/input";
 import { Label } from "@paisaspend/ui/components/label";
 import { cn } from "@paisaspend/ui/lib/utils";
 import { Eye, EyeOff } from "lucide-react";
-import { type ComponentProps, useId, useState } from "react";
+import { type ComponentProps, type ReactNode, useId, useState } from "react";
 
 type AuthFieldProps = Omit<ComponentProps<"input">, "id"> & {
 	label: string;
+	/** Small control on the label row, e.g. a "Forgot?" link. */
+	labelAction?: ReactNode;
 	errors?: Array<{ message?: string } | undefined>;
 };
 
@@ -15,6 +17,7 @@ type AuthFieldProps = Omit<ComponentProps<"input">, "id"> & {
  */
 export function AuthField({
 	label,
+	labelAction,
 	errors = [],
 	type = "text",
 	...props
@@ -27,7 +30,10 @@ export function AuthField({
 
 	return (
 		<div className="grid gap-1.5">
-			<Label htmlFor={id}>{label}</Label>
+			<div className="flex items-baseline justify-between gap-3">
+				<Label htmlFor={id}>{label}</Label>
+				{labelAction}
+			</div>
 			<div className="relative">
 				<Input
 					id={id}
