@@ -1,21 +1,15 @@
 import { Button } from "@paisaspend/ui/components/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@paisaspend/ui/components/card";
+import { Card, CardContent } from "@paisaspend/ui/components/card";
 import { Input } from "@paisaspend/ui/components/input";
 import { Label } from "@paisaspend/ui/components/label";
+import { cn } from "@paisaspend/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
-import { Copy, Download, ShieldCheck } from "lucide-react";
+import { Copy, Download, Smartphone } from "lucide-react";
 import { useId, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 
 import { CodeForm } from "@/components/auth/code-form";
-import { StatusBadge } from "@/components/rbac/status-badge";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
 import { orpc } from "@/utils/orpc";
@@ -59,80 +53,107 @@ export function TwoFactorCard({
 			queryClient.invalidateQueries({ queryKey: ["auth-sessions"] }),
 		]);
 
+	const idle = step.kind === "idle";
+	const actions = !hasPassword ? null : enabled ? (
+		<div className="flex flex-wrap gap-1.5">
+			<Button
+				type="button"
+				variant="outline"
+				size="xs"
+				className="rounded-full"
+				onClick={() => setStep({ kind: "password", purpose: "codes" })}
+			>
+				New backup codes
+			</Button>
+			<Button
+				type="button"
+				variant="ghost"
+				size="xs"
+				className="text-muted-foreground hover:text-destructive rounded-full"
+				onClick={() => setStep({ kind: "password", purpose: "disable" })}
+			>
+				Turn off
+			</Button>
+		</div>
+	) : (
+		<Button
+			type="button"
+			variant="lime"
+			size="xs"
+			className="h-9 rounded-full px-4"
+			onClick={() => setStep({ kind: "password", purpose: "enable" })}
+		>
+			Turn on
+		</Button>
+	);
+
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle className="flex flex-wrap items-center gap-2 text-base">
-					<ShieldCheck className="size-4" aria-hidden="true" />
-					Two-factor authentication
-					{enabled ? <StatusBadge tone="active" label="On" /> : null}
-				</CardTitle>
-				<CardDescription>
-					After your password, ask for a code from an authenticator app such as
-					Google Authenticator, 1Password or Authy.
-				</CardDescription>
-			</CardHeader>
-			<CardContent className="grid gap-4">
-				{!hasPassword ? (
-					<p className="text-muted-foreground text-sm">
-						Set a password first. Two-factor protects password log-ins.
+		<Card size="sm" className="gap-0 py-0">
+			<div className="flex flex-wrap items-center gap-3 p-4">
+				<span
+					className={cn(
+						"grid size-10 shrink-0 place-items-center rounded-full",
+						enabled ? "bg-lime text-ink" : "bg-muted text-muted-foreground",
+					)}
+				>
+					<Smartphone className="size-4" aria-hidden="true" />
+				</span>
+				<div className="min-w-0 flex-1">
+					<p className="flex items-center gap-2 text-sm font-semibold">
+						Authenticator app
+						<span
+							className={cn(
+								"rounded-full px-2 py-px text-[11px] font-medium",
+								enabled
+									? "bg-lime/20 text-foreground"
+									: "bg-muted text-muted-foreground",
+							)}
+						>
+							{enabled ? "On" : "Off"}
+						</span>
 					</p>
-				) : step.kind === "password" ? (
-					<PasswordStep
-						purpose={step.purpose}
-						onCancel={() => setStep({ kind: "idle" })}
-						onDone={(next) => setStep(next)}
-						onDisabled={() => {
-							setStep({ kind: "idle" });
-							refresh();
-							toast.success("Two-factor authentication is off.");
-						}}
-					/>
-				) : step.kind === "scan" ? (
-					<ScanStep
-						totpURI={step.totpURI}
-						onCancel={() => setStep({ kind: "idle" })}
-						onVerified={() => {
-							setStep({ kind: "codes", backupCodes: step.backupCodes });
-							refresh();
-						}}
-					/>
-				) : step.kind === "codes" ? (
-					<BackupCodes
-						codes={step.backupCodes}
-						onDone={() => {
-							setStep({ kind: "idle" });
-							toast.success("Two-factor authentication is on.");
-						}}
-					/>
-				) : enabled ? (
-					<div className="flex flex-wrap gap-2">
-						<Button
-							type="button"
-							variant="outline"
-							onClick={() => setStep({ kind: "password", purpose: "codes" })}
-						>
-							Get new backup codes
-						</Button>
-						<Button
-							type="button"
-							variant="destructive"
-							onClick={() => setStep({ kind: "password", purpose: "disable" })}
-						>
-							Turn off
-						</Button>
-					</div>
-				) : (
-					<Button
-						type="button"
-						variant="gold"
-						className="justify-self-start"
-						onClick={() => setStep({ kind: "password", purpose: "enable" })}
-					>
-						Turn on two-factor
-					</Button>
-				)}
-			</CardContent>
+					<p className="text-muted-foreground text-xs text-pretty">
+						{!hasPassword
+							? "Set a password first. Two-factor protects password log-ins."
+							: "Google Authenticator, 1Password, Authy or any TOTP app."}
+					</p>
+				</div>
+				{idle ? actions : null}
+			</div>
+
+			{!idle && hasPassword ? (
+				<CardContent className="border-border grid gap-4 border-t p-4">
+					{step.kind === "password" ? (
+						<PasswordStep
+							purpose={step.purpose}
+							onCancel={() => setStep({ kind: "idle" })}
+							onDone={(next) => setStep(next)}
+							onDisabled={() => {
+								setStep({ kind: "idle" });
+								refresh();
+								toast.success("Two-factor authentication is off.");
+							}}
+						/>
+					) : step.kind === "scan" ? (
+						<ScanStep
+							totpURI={step.totpURI}
+							onCancel={() => setStep({ kind: "idle" })}
+							onVerified={() => {
+								setStep({ kind: "codes", backupCodes: step.backupCodes });
+								refresh();
+							}}
+						/>
+					) : step.kind === "codes" ? (
+						<BackupCodes
+							codes={step.backupCodes}
+							onDone={() => {
+								setStep({ kind: "idle" });
+								toast.success("Two-factor authentication is on.");
+							}}
+						/>
+					) : null}
+				</CardContent>
+			) : null}
 		</Card>
 	);
 }
@@ -229,13 +250,21 @@ function PasswordStep({
 			</div>
 			<div className="flex flex-wrap gap-2">
 				<Button
+					size="xs"
+					className="h-9 rounded-full px-4"
 					type="submit"
-					variant={purpose === "disable" ? "destructive" : "gold"}
+					variant={purpose === "disable" ? "destructive" : "lime"}
 					disabled={busy}
 				>
 					{busy ? "Checking…" : label}
 				</Button>
-				<Button type="button" variant="ghost" onClick={onCancel}>
+				<Button
+					size="xs"
+					className="h-9 rounded-full px-4"
+					type="button"
+					variant="ghost"
+					onClick={onCancel}
+				>
 					Cancel
 				</Button>
 			</div>
@@ -301,9 +330,10 @@ function ScanStep({
 				/>
 			</div>
 			<Button
+				size="xs"
+				className="h-9 justify-self-start rounded-full px-4"
 				type="button"
 				variant="ghost"
-				className="justify-self-start"
 				onClick={onCancel}
 			>
 				Cancel setup
@@ -337,6 +367,8 @@ function BackupCodes({
 			</ul>
 			<div className="flex flex-wrap gap-2">
 				<Button
+					size="xs"
+					className="h-9 rounded-full px-4"
 					type="button"
 					variant="outline"
 					onClick={async () => {
@@ -348,6 +380,8 @@ function BackupCodes({
 					Copy
 				</Button>
 				<Button
+					size="xs"
+					className="h-9 rounded-full px-4"
 					type="button"
 					variant="outline"
 					onClick={() => {
@@ -366,7 +400,13 @@ function BackupCodes({
 					<Download className="size-4" aria-hidden="true" />
 					Download
 				</Button>
-				<Button type="button" variant="gold" onClick={onDone}>
+				<Button
+					size="xs"
+					className="h-9 rounded-full px-4"
+					type="button"
+					variant="lime"
+					onClick={onDone}
+				>
 					I’ve saved them
 				</Button>
 			</div>

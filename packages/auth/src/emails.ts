@@ -304,6 +304,29 @@ export function passwordChangedEmail(ctx: EmailContext): EmailContent {
 	};
 }
 
+/** Sent to the previous address once the email has been changed. */
+export function emailChangedEmail(
+	ctx: EmailContext,
+	newEmail: string,
+): EmailContent {
+	const appUrl = ctx.appUrl.replace(/\/$/, "");
+	const resetUrl = `${appUrl}/forgot-password`;
+	const intro = `The email on your PaisaSpend account was just changed to ${newEmail}. If this was you, there’s nothing else to do.`;
+	const note =
+		"If you didn’t change it, someone else may have access. Reset your password now, then contact support. Resetting signs out every device.";
+	return {
+		subject: "Your PaisaSpend email was changed",
+		text: `Your email was changed\n\n${intro}\n\nNot you? Reset your password: ${resetUrl}\n\n${note}`,
+		html: layout(ctx, {
+			preheader: "If this wasn’t you, reset your password now.",
+			heading: "Your email was changed",
+			intro,
+			panel: buttonPanel(resetUrl, "Not you? Reset password", "Security alert"),
+			note,
+		}),
+	};
+}
+
 export function deleteAccountEmail(
 	ctx: EmailContext,
 	url: string,

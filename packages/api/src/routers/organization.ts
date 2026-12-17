@@ -19,8 +19,10 @@ import {
 	ORG_SLUG_REGEX,
 } from "../rbac/org-policy";
 import {
+	assertOrganizationSlugUsable,
 	checkOrganizationSlugAvailability,
 	createOwnedOrganizationInTx,
+	rethrowSlugConflict,
 } from "../rbac/org-slug";
 
 export const organizationRouter = {
@@ -189,17 +191,11 @@ export const organizationRouter = {
 					});
 				}
 
-				const [conflict] = await context.db
-					.select({ id: organization.id })
-					.from(organization)
-					.where(eq(organization.slug, input.slug))
-					.limit(1);
-
-				if (conflict && conflict.id !== input.organizationId) {
-					throw new ORPCError("BAD_REQUEST", {
-						message: "This organization slug is already taken.",
-					});
-				}
+				await assertOrganizationSlugUsable(
+					context.db,
+					input.slug,
+					input.organizationId,
+				);
 			}
 
 			const [updated] = await context.db.transaction(async (tx) => {
@@ -212,7 +208,8 @@ export const organizationRouter = {
 						...(input.logo !== undefined ? { logo: input.logo } : {}),
 					})
 					.where(eq(organization.id, input.organizationId))
-					.returning();
+					.returning()
+					.catch(rethrowSlugConflict);
 
 				await recordAuditLog(tx, {
 					actorUserId: context.user.id,

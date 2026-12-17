@@ -1,11 +1,6 @@
 import { Button } from "@paisaspend/ui/components/button";
-import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "@paisaspend/ui/components/card";
 import { Input } from "@paisaspend/ui/components/motion/input";
+import { SharedLayoutBg } from "@paisaspend/ui/components/motion/shared-layout-bg";
 import {
 	Tabs,
 	TabsList,
@@ -13,8 +8,8 @@ import {
 } from "@paisaspend/ui/components/motion/tabs";
 import { cn } from "@paisaspend/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Save, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Lock, Plus, Trash2 } from "lucide-react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { useAppSelector, useAppStore } from "@/stores/app-store";
@@ -22,13 +17,23 @@ import { orpc } from "@/utils/orpc";
 import { ConfirmDialog } from "./confirm-dialog";
 import { PanelErrorState, SplitPanelSkeleton } from "./panel-state";
 import { PermissionMatrix } from "./permission-matrix";
-import { StatusBadge } from "./status-badge";
 import {
 	hasPerm,
 	type PermissionCatalogItem,
 	type RbacScope,
 	slugify,
 } from "./types";
+
+/** "Organization Member" -> "Member": the scope tab already says which kind. */
+function shortRoleName(name: string) {
+	return name.replace(/^(Organization|Project|Platform) /, "");
+}
+
+const FIELD_CLASSES = {
+	label: "text-xs font-medium text-muted-foreground",
+	field: "h-9 bg-background",
+	input: "text-sm",
+};
 
 export function AdminRolesPanel({
 	organizationId,
@@ -112,7 +117,15 @@ export function AdminRolesPanel({
 		enabled: scope === "platform" || Boolean(organizationId),
 	});
 
-	const rolesList = rolesQuery.data ?? [];
+	// Most powerful first, so Owner, Admin, Member read top to bottom.
+	const ROLE_ORDER = ["owner", "admin", "member"];
+	const rank = (slug: string) => {
+		const i = ROLE_ORDER.findIndex((word) => slug.endsWith(word));
+		return i === -1 ? ROLE_ORDER.length : i;
+	};
+	const rolesList = [...(rolesQuery.data ?? [])].sort(
+		(a, b) => rank(a.slug) - rank(b.slug) || a.name.localeCompare(b.name),
+	);
 
 	const activeRole = useMemo(
 		() =>
@@ -230,8 +243,92 @@ export function AdminRolesPanel({
 	const editableMatrix =
 		creating || Boolean(activeRole && !activeRole.isSystem && canManageScope);
 
+	const systemRoles = rolesList.filter((r) => r.isSystem);
+	const customRoles = rolesList.filter((r) => !r.isSystem);
+	const canSave =
+		selectedKeys.length > 0 &&
+		Boolean(roleName.trim()) &&
+		!createMutation.isPending &&
+		!updateMutation.isPending;
+
+	const save = () => {
+		const orgInput =
+			scope !== "platform" && organizationId ? { organizationId } : {};
+		if (creating) {
+			createMutation.mutate({
+				scope,
+				...orgInput,
+				name: roleName.trim(),
+				slug: roleSlug.trim(),
+				description: roleDescription.trim() || undefined,
+				permissionKeys: selectedKeys,
+			});
+		} else if (activeRole) {
+			updateMutation.mutate({
+				roleId: activeRole.id,
+				...orgInput,
+				name: roleName.trim(),
+				description: roleDescription.trim() || null,
+				permissionKeys: selectedKeys,
+			});
+		}
+	};
+
+	const renderRoleGroup = (
+		label: string,
+		roles: typeof rolesList,
+	): ReactNode =>
+		roles.length === 0 ? null : (
+			<div className="grid gap-0.5">
+				<p className="text-muted-foreground px-2.5 pb-1 text-[11px] font-medium tracking-[0.08em] uppercase">
+					{label}
+				</p>
+				<SharedLayoutBg
+					as="ul"
+					inset={0}
+					pillClassName="rounded-lg bg-muted/60"
+					className="w-auto flex-row flex-wrap gap-0.5 xl:w-full xl:flex-col"
+				>
+					{roles.map((r) => {
+						const isSelected = !creating && activeRole?.id === r.id;
+						return (
+							<li key={r.id}>
+								<button
+									type="button"
+									aria-current={isSelected ? "true" : undefined}
+									onClick={() => {
+										setCreating(false);
+										selectRole(r.id);
+									}}
+									className={cn(
+										"focus-visible:ring-ring flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors duration-150 ease-out outline-none focus-visible:ring-2",
+										isSelected
+											? "bg-muted text-foreground font-medium"
+											: "text-muted-foreground hover:text-foreground",
+									)}
+								>
+									<span className="min-w-0 flex-1 truncate">
+										{shortRoleName(r.name)}
+									</span>
+									{r.isSystem ? (
+										<>
+											<Lock
+												className="size-3 shrink-0 opacity-50"
+												aria-hidden="true"
+											/>
+											<span className="sr-only">(system role)</span>
+										</>
+									) : null}
+								</button>
+							</li>
+						);
+					})}
+				</SharedLayoutBg>
+			</div>
+		);
+
 	return (
-		<div className="grid gap-5">
+		<div className="grid gap-4">
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<Tabs
 					value={scope}
@@ -239,12 +336,12 @@ export function AdminRolesPanel({
 						selectScope(nextScope);
 						setCreating(false);
 					}}
-					variant="segment"
+					variant="underline"
 				>
 					<TabsList aria-label="Role scopes">
 						{availableScopes.map((s) => (
 							<TabsTrigger key={s} value={s} className="capitalize">
-								{s} roles
+								{s}
 							</TabsTrigger>
 						))}
 					</TabsList>
@@ -253,12 +350,14 @@ export function AdminRolesPanel({
 				{canManageScope && (
 					<Button
 						type="button"
-						size="sm"
+						variant="outline"
+						size="xs"
 						className="rounded-full"
+						disabled={creating}
 						onClick={startCreating}
 					>
-						<Plus className="size-4" />
-						New custom role
+						<Plus className="size-3.5" />
+						New role
 					</Button>
 				)}
 			</div>
@@ -273,201 +372,148 @@ export function AdminRolesPanel({
 					onRetry={() => rolesQuery.refetch()}
 				/>
 			) : (
-				<div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
-					<Card size="sm" className="h-fit">
-						<CardHeader>
-							<CardTitle className="text-sm capitalize">
-								{scope} roles (
-								<span className="tabular-nums">{rolesList.length}</span>)
-							</CardTitle>
-						</CardHeader>
-						<CardContent className="grid gap-1.5">
-							{rolesList.map((r) => {
-								const isSelected = !creating && activeRole?.id === r.id;
-								return (
-									<button
-										key={r.id}
-										type="button"
-										onClick={() => {
-											setCreating(false);
-											selectRole(r.id);
-										}}
-										className={cn(
-											"flex w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-left text-sm transition-[transform,background-color,border-color] duration-140 ease-out motion-safe:active:scale-[0.985]",
-											isSelected
-												? "border-ring bg-secondary font-semibold"
-												: "hover:bg-muted border-transparent",
-										)}
-									>
-										<div className="min-w-0">
-											<div className="truncate">{r.name}</div>
-											<div className="text-muted-foreground truncate font-mono text-[11px]">
-												{r.slug}
-											</div>
-										</div>
-										<StatusBadge
-											tone={r.isSystem ? "system" : "neutral"}
-											label={r.isSystem ? "System" : "Custom"}
-											showIcon={false}
-										/>
-									</button>
-								);
-							})}
-						</CardContent>
-					</Card>
-
-					<Card size="sm">
-						<CardHeader>
-							<div className="flex flex-wrap items-start justify-between gap-3">
-								<div>
-									<CardTitle className="text-base">
-										{creating
-											? `Create Custom ${scope} Role`
-											: (activeRole?.name ?? "Select a role")}
-									</CardTitle>
-									{!creating && activeRole?.isSystem && (
-										<p className="text-muted-foreground mt-1 text-xs">
-											System role — read-only.
-										</p>
-									)}
-								</div>
-								{!creating &&
-									activeRole &&
-									!activeRole.isSystem &&
-									canManageScope && (
-										<Button
-											type="button"
-											variant="destructive"
-											size="xs"
-											onClick={() =>
-												setDeleteTarget({
-													id: activeRole.id,
-													name: activeRole.name,
-												})
-											}
-										>
-											<Trash2 className="size-3" />
-											Delete role
-										</Button>
-									)}
+				<div className="border-border bg-card grid overflow-hidden rounded-2xl border xl:grid-cols-[11rem_minmax(0,1fr)]">
+					<nav
+						aria-label={`${scope} roles`}
+						className="border-border flex flex-wrap items-start gap-x-6 gap-y-3 border-b p-2.5 xl:grid xl:content-start xl:gap-4 xl:border-r xl:border-b-0"
+					>
+						{renderRoleGroup("System", systemRoles)}
+						{renderRoleGroup("Custom", customRoles)}
+						{creating ? (
+							<div className="text-foreground bg-muted flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-medium">
+								<Plus className="size-3.5 opacity-60" aria-hidden="true" />
+								New role
 							</div>
-						</CardHeader>
-						<CardContent className="grid gap-4">
-							{(creating || (activeRole && !activeRole.isSystem)) && (
-								<div className="grid gap-3 sm:grid-cols-2">
-									<Input
-										id="role-name"
-										label="Role name"
-										value={roleName}
-										disabled={!editableMatrix}
-										onChange={(nextName) => {
-											setRoleName(nextName);
-											if (creating) {
-												setRoleSlug(slugify(nextName).replace(/-/g, "_"));
-											}
-										}}
-										placeholder="Finance Reviewer"
-										classNames={{
-											label: "text-xs font-semibold",
-											field: "h-10 bg-card",
-											input: "text-sm",
-										}}
-									/>
-									<Input
-										id="role-slug"
-										label="Slug"
-										value={roleSlug}
-										disabled={!creating}
-										onChange={setRoleSlug}
-										placeholder="finance_reviewer"
-										classNames={{
-											label: "text-xs font-semibold",
-											field: "h-10 bg-card",
-											input: "font-mono text-sm",
-										}}
-									/>
-									<Input
-										id="role-desc"
-										label="Description"
-										value={roleDescription}
-										disabled={!editableMatrix}
-										onChange={setRoleDescription}
-										placeholder="Can inspect reports and manage member access"
-										className="sm:col-span-2"
-										classNames={{
-											label: "text-xs font-semibold",
-											field: "h-10 bg-card",
-											input: "text-sm",
-										}}
-									/>
-								</div>
-							)}
+						) : null}
+					</nav>
 
-							<PermissionMatrix
-								scope={scope}
-								catalog={catalog}
-								selectedKeys={selectedKeys}
-								editable={editableMatrix}
-								disabledKeys={disabledKeys}
-								onToggle={togglePermission}
-								caption={`${scope} permission matrix`}
-							/>
-
-							{editableMatrix && (
-								<div className="flex flex-wrap justify-end gap-2">
-									{creating && (
-										<Button
-											type="button"
-											variant="outline"
-											size="sm"
-											className="rounded-full"
-											onClick={() => setCreating(false)}
-										>
-											Cancel
-										</Button>
-									)}
+					<section className="grid min-w-0 content-start gap-4 p-4 sm:p-5">
+						<header className="flex items-start justify-between gap-3">
+							<div className="grid min-w-0 gap-0.5">
+								<h3 className="font-heading truncate text-base font-bold">
+									{creating
+										? `New ${scope} role`
+										: activeRole
+											? shortRoleName(activeRole.name)
+											: "Select a role"}
+								</h3>
+								{!creating && activeRole ? (
+									<p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+										<code className="font-mono">{activeRole.slug}</code>
+										<span className="tabular-nums">
+											{selectedKeys.length}{" "}
+											{selectedKeys.length === 1 ? "permission" : "permissions"}
+										</span>
+										{activeRole.isSystem ? (
+											<>
+												<span className="inline-flex items-center gap-1 whitespace-nowrap">
+													<Lock className="size-3" aria-hidden="true" />
+													Built-in, read-only
+												</span>
+											</>
+										) : null}
+									</p>
+								) : creating ? (
+									<p className="text-muted-foreground text-xs">
+										Name it, then pick what it can do.
+									</p>
+								) : null}
+							</div>
+							{!creating &&
+								activeRole &&
+								!activeRole.isSystem &&
+								canManageScope && (
 									<Button
 										type="button"
-										size="sm"
-										className="rounded-full"
-										disabled={
-											selectedKeys.length === 0 ||
-											!roleName.trim() ||
-											createMutation.isPending ||
-											updateMutation.isPending
+										variant="ghost"
+										size="xs"
+										className="text-muted-foreground hover:text-destructive rounded-full"
+										onClick={() =>
+											setDeleteTarget({
+												id: activeRole.id,
+												name: activeRole.name,
+											})
 										}
-										onClick={() => {
-											if (creating) {
-												createMutation.mutate({
-													scope,
-													...(scope !== "platform" && organizationId
-														? { organizationId }
-														: {}),
-													name: roleName.trim(),
-													slug: roleSlug.trim(),
-													description: roleDescription.trim() || undefined,
-													permissionKeys: selectedKeys,
-												});
-											} else if (activeRole) {
-												updateMutation.mutate({
-													roleId: activeRole.id,
-													...(scope !== "platform" && organizationId
-														? { organizationId }
-														: {}),
-													name: roleName.trim(),
-													description: roleDescription.trim() || null,
-													permissionKeys: selectedKeys,
-												});
-											}
-										}}
 									>
-										<Save className="size-4" />
-										{creating ? "Create role" : "Save changes"}
+										<Trash2 className="size-3.5" />
+										Delete
 									</Button>
-								</div>
-							)}
-						</CardContent>
-					</Card>
+								)}
+						</header>
+
+						{(creating || (activeRole && !activeRole.isSystem)) && (
+							<div className="grid gap-3 sm:grid-cols-2">
+								<Input
+									id="role-name"
+									label="Name"
+									value={roleName}
+									disabled={!editableMatrix}
+									onChange={(nextName) => {
+										setRoleName(nextName);
+										if (creating) {
+											setRoleSlug(slugify(nextName).replace(/-/g, "_"));
+										}
+									}}
+									placeholder="Finance Reviewer"
+									classNames={FIELD_CLASSES}
+								/>
+								<Input
+									id="role-slug"
+									label="Slug"
+									value={roleSlug}
+									disabled={!creating}
+									onChange={setRoleSlug}
+									placeholder="finance_reviewer"
+									classNames={{ ...FIELD_CLASSES, input: "font-mono text-sm" }}
+								/>
+								<Input
+									id="role-desc"
+									label="Description"
+									value={roleDescription}
+									disabled={!editableMatrix}
+									onChange={setRoleDescription}
+									placeholder="Can inspect reports and manage member access"
+									className="sm:col-span-2"
+									classNames={FIELD_CLASSES}
+								/>
+							</div>
+						)}
+
+						<PermissionMatrix
+							scope={scope}
+							catalog={catalog}
+							selectedKeys={selectedKeys}
+							editable={editableMatrix}
+							disabledKeys={disabledKeys}
+							onToggle={togglePermission}
+							caption={`${scope} permission matrix`}
+						/>
+
+						{editableMatrix && (
+							<footer className="flex items-center justify-end gap-2">
+								{creating && (
+									<Button
+										type="button"
+										variant="ghost"
+										size="xs"
+										className="rounded-full"
+										onClick={() => setCreating(false)}
+									>
+										Cancel
+									</Button>
+								)}
+								<Button
+									type="button"
+									size="xs"
+									className="rounded-full"
+									disabled={!canSave}
+									onClick={save}
+								>
+									{creating ? "Create role" : "Save changes"}
+								</Button>
+							</footer>
+						)}
+					</section>
 				</div>
 			)}
 

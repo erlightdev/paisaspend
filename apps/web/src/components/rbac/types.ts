@@ -1,11 +1,11 @@
 import type { AppRouterClient } from "@paisaspend/api/routers/index";
 import {
+	Building2,
 	FolderKanban,
 	Globe,
 	KeyRound,
 	LayoutDashboard,
 	type LucideIcon,
-	Settings,
 	Users,
 } from "lucide-react";
 
@@ -82,7 +82,7 @@ export const ADMIN_TAB_ICONS: Record<AdminRouteId, LucideIcon> = {
 	members: Users,
 	roles: KeyRound,
 	projects: FolderKanban,
-	settings: Settings,
+	settings: Building2,
 	platform: Globe,
 };
 
@@ -151,7 +151,7 @@ export function getAdminRoutes(
 		list.push({
 			id: "settings",
 			to: "/app/admin/settings",
-			label: "Settings",
+			label: "General",
 			icon: ADMIN_TAB_ICONS.settings,
 		});
 	}

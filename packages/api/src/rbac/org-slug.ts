@@ -8,6 +8,7 @@ import { eq, like, or } from "drizzle-orm";
 import { recordAuditLog } from "./audit";
 import { SYSTEM_ROLE_IDS } from "./catalog";
 import {
+	isReservedOrgSlug,
 	MAX_ORG_SLUG_LENGTH,
 	MIN_ORG_SLUG_LENGTH,
 	ORG_SLUG_REGEX,
@@ -17,7 +18,7 @@ import {
 export type SlugAvailabilityResult = {
 	available: boolean;
 	normalizedSlug: string;
-	reason: "invalid" | "taken" | null;
+	reason: "invalid" | "reserved" | "taken" | null;
 	suggestedSlug: string;
 };
 
@@ -53,9 +54,11 @@ export async function checkOrganizationSlugAvailability(
 			.filter((row) => row.id !== excludeOrganizationId)
 			.map((row) => row.slug),
 	);
+	const isUnavailable = (candidate: string) =>
+		takenSlugs.has(candidate) || isReservedOrgSlug(candidate);
 
 	const findNextAvailable = (seed: string) => {
-		if (!takenSlugs.has(seed)) return seed;
+		if (!isUnavailable(seed)) return seed;
 		for (let suffix = 2; suffix < 1000; suffix++) {
 			const suffixStr = `-${suffix}`;
 			const truncatedBase = seed.slice(
@@ -63,7 +66,7 @@ export async function checkOrganizationSlugAvailability(
 				Math.max(1, MAX_ORG_SLUG_LENGTH - suffixStr.length),
 			);
 			const candidate = `${truncatedBase.replace(/-+$/g, "")}${suffixStr}`;
-			if (!takenSlugs.has(candidate)) {
+			if (!isUnavailable(candidate)) {
 				return candidate;
 			}
 		}
@@ -77,6 +80,15 @@ export async function checkOrganizationSlugAvailability(
 			available: false,
 			normalizedSlug: trimmed,
 			reason: "invalid",
+			suggestedSlug,
+		};
+	}
+
+	if (isReservedOrgSlug(trimmed)) {
+		return {
+			available: false,
+			normalizedSlug: trimmed,
+			reason: "reserved",
 			suggestedSlug,
 		};
 	}
@@ -98,6 +110,69 @@ export async function checkOrganizationSlugAvailability(
 	};
 }
 
+export const SLUG_TAKEN_MESSAGE =
+	"That workspace URL was just taken. Pick another one.";
+export const SLUG_RESERVED_MESSAGE =
+	"That workspace URL is reserved. Pick another one.";
+
+/**
+ * Throws a CONFLICT error when the slug is reserved or held by another
+ * organization. The unique index is the final guard against races; this
+ * check gives a readable error in the common case.
+ */
+export async function assertOrganizationSlugUsable(
+	db: Pick<Database, "select">,
+	slug: string,
+	excludeOrganizationId?: string,
+) {
+	if (isReservedOrgSlug(slug)) {
+		throw new ORPCError("CONFLICT", {
+			message: SLUG_RESERVED_MESSAGE,
+			data: { reason: "reserved" },
+		});
+	}
+	const [existing] = await db
+		.select({ id: organization.id })
+		.from(organization)
+		.where(eq(organization.slug, slug))
+		.limit(1);
+	if (existing && existing.id !== excludeOrganizationId) {
+		throw new ORPCError("CONFLICT", {
+			message: SLUG_TAKEN_MESSAGE,
+			data: { reason: "taken" },
+		});
+	}
+}
+
+/** True when a Postgres error (possibly wrapped by Drizzle) is a unique violation. */
+export function isUniqueViolation(
+	error: unknown,
+	constraint?: string,
+): boolean {
+	let current: unknown = error;
+	for (let depth = 0; current && depth < 5; depth++) {
+		const pgError = current as { code?: string; constraint?: string };
+		if (pgError.code === "23505") {
+			return constraint ? pgError.constraint === constraint : true;
+		}
+		current = (current as { cause?: unknown }).cause;
+	}
+	return false;
+}
+
+export const ORGANIZATION_SLUG_UNIQUE_CONSTRAINT = "organization_slug_key";
+
+/** Maps a slug unique-index violation raised by a concurrent insert/update to CONFLICT. */
+export function rethrowSlugConflict(error: unknown): never {
+	if (isUniqueViolation(error, ORGANIZATION_SLUG_UNIQUE_CONSTRAINT)) {
+		throw new ORPCError("CONFLICT", {
+			message: SLUG_TAKEN_MESSAGE,
+			data: { reason: "taken" },
+		});
+	}
+	throw error;
+}
+
 export async function createOwnedOrganizationInTx(
 	tx: Parameters<Parameters<Database["transaction"]>[0]>[0],
 	params: {
@@ -114,17 +189,7 @@ export async function createOwnedOrganizationInTx(
 		};
 	},
 ) {
-	const [existingSlug] = await tx
-		.select({ id: organization.id })
-		.from(organization)
-		.where(eq(organization.slug, params.slug))
-		.limit(1);
-
-	if (existingSlug) {
-		throw new ORPCError("BAD_REQUEST", {
-			message: "An organization with this slug already exists.",
-		});
-	}
+	await assertOrganizationSlugUsable(tx, params.slug);
 
 	const now = params.now ?? new Date();
 	const orgId = crypto.randomUUID();
@@ -140,7 +205,8 @@ export async function createOwnedOrganizationInTx(
 			createdByUserId: params.userId,
 			slugUpdatedAt: now,
 		})
-		.returning();
+		.returning()
+		.catch(rethrowSlugConflict);
 
 	if (!org) {
 		throw new ORPCError("INTERNAL_SERVER_ERROR", {

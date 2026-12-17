@@ -9,7 +9,8 @@ import {
 } from "@paisaspend/ui/components/card";
 import { Skeleton } from "@paisaspend/ui/components/skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Laptop, Smartphone } from "lucide-react";
+import { ChevronLeft, ChevronRight, Laptop, Smartphone } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { StatusBadge } from "@/components/rbac/status-badge";
 import { authClient } from "@/lib/auth-client";
@@ -43,8 +44,11 @@ async function unwrap<T>(
 	return data as T;
 }
 
+const PAGE_SIZE = 10;
+
 export function SessionsCard() {
 	const queryClient = useQueryClient();
+	const [page, setPage] = useState(0);
 	const { data: current } = authClient.useSession();
 	const currentToken = current?.session.token;
 
@@ -77,9 +81,16 @@ export function SessionsCard() {
 		return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
 	});
 	const otherCount = sessions.filter((s) => s.token !== currentToken).length;
+	const pageCount = Math.max(1, Math.ceil(sessions.length / PAGE_SIZE));
+	// Clamp, so signing out the last session on a page doesn't strand you on an empty one.
+	const currentPage = Math.min(page, pageCount - 1);
+	const pageSessions = sessions.slice(
+		currentPage * PAGE_SIZE,
+		(currentPage + 1) * PAGE_SIZE,
+	);
 
 	return (
-		<Card>
+		<Card size="sm">
 			<CardHeader>
 				<CardTitle className="text-base">Where you’re logged in</CardTitle>
 				<CardDescription>
@@ -105,7 +116,7 @@ export function SessionsCard() {
 					</p>
 				) : (
 					<ul className="divide-border divide-y">
-						{sessions.map((s) => {
+						{pageSessions.map((s) => {
 							const isCurrent = s.token === currentToken;
 							const device = describeDevice(s.userAgent);
 							const Icon = /iOS|Android|app/.test(device) ? Smartphone : Laptop;
@@ -155,6 +166,45 @@ export function SessionsCard() {
 						})}
 					</ul>
 				)}
+				{pageCount > 1 ? (
+					<nav
+						aria-label="Session pages"
+						className="flex items-center justify-between gap-3 text-xs"
+					>
+						<span className="text-muted-foreground tabular-nums">
+							{currentPage * PAGE_SIZE + 1}–
+							{Math.min((currentPage + 1) * PAGE_SIZE, sessions.length)} of{" "}
+							{sessions.length}
+						</span>
+						<div className="flex items-center gap-1">
+							<Button
+								type="button"
+								variant="ghost"
+								size="xs"
+								className="rounded-full"
+								disabled={currentPage === 0}
+								onClick={() => setPage(currentPage - 1)}
+							>
+								<ChevronLeft className="size-3.5" aria-hidden="true" />
+								Previous
+							</Button>
+							<span className="text-muted-foreground px-1 tabular-nums">
+								{currentPage + 1} / {pageCount}
+							</span>
+							<Button
+								type="button"
+								variant="ghost"
+								size="xs"
+								className="rounded-full"
+								disabled={currentPage >= pageCount - 1}
+								onClick={() => setPage(currentPage + 1)}
+							>
+								Next
+								<ChevronRight className="size-3.5" aria-hidden="true" />
+							</Button>
+						</div>
+					</nav>
+				) : null}
 				{otherCount > 1 ? (
 					<Button
 						type="button"

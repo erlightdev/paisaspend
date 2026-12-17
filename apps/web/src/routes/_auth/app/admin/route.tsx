@@ -18,6 +18,8 @@ import { PanelErrorState, TableSkeleton } from "@/components/rbac/panel-state";
 import { StatusBadge } from "@/components/rbac/status-badge";
 import { getAdminRoutes } from "@/components/rbac/types";
 import { useAdminRbac } from "@/components/rbac/use-admin-rbac";
+import { isSettingsPath } from "@/components/settings/settings-nav-items";
+import { SettingsShell } from "@/components/settings/settings-shell";
 
 export const Route = createFileRoute("/_auth/app/admin")({
 	head: () => ({ meta: [{ title: "Admin · PaisaSpend" }] }),
@@ -76,10 +78,10 @@ function AdminLayout() {
 						{activeOrg?.roleSlugs.join(", ") || "No active roles"}
 					</span>
 					<Link
-						to="/app/user"
+						to="/app/user/dashboard"
 						className="border-border bg-primary text-primary-foreground inline-flex min-h-9 items-center rounded-md border px-3.5 text-xs font-bold no-underline"
 					>
-						Back to User View
+						Back to Dashboard
 					</Link>
 				</CardContent>
 			</Card>
@@ -90,12 +92,17 @@ function AdminLayout() {
 	const current =
 		adminRoutes.find((item) => item.to === pathname) ?? adminRoutes[0];
 
-	return (
+	// Projects is its own main-sidebar page; every other admin page sits
+	// inside Settings, which supplies the page's <h1>.
+	const inSettings = isSettingsPath(pathname);
+	const Heading = inSettings ? "h2" : "h1";
+
+	const page = (
 		<div className="grid min-w-0 grid-cols-1 gap-6">
 			<div className="flex flex-wrap items-center justify-between gap-3">
-				<h1 className="font-heading min-w-0 text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
+				<Heading className="font-heading min-w-0 text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
 					{current?.label ?? "Overview"}
-				</h1>
+				</Heading>
 
 				<div className="flex flex-wrap items-center gap-1.5">
 					{activeOrg?.roleSlugs.map((slug) => (
@@ -118,4 +125,6 @@ function AdminLayout() {
 			<Outlet />
 		</div>
 	);
+
+	return inSettings ? <SettingsShell>{page}</SettingsShell> : page;
 }

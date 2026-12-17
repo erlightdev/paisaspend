@@ -75,7 +75,7 @@ export function DeleteAccountCard({
 	}
 
 	return (
-		<Card className="border-destructive/30">
+		<Card size="sm" className="border-destructive/30">
 			<CardHeader>
 				<CardTitle className="text-destructive flex items-center gap-2 text-base">
 					<Trash2 className="size-4" aria-hidden="true" />

@@ -1,22 +1,12 @@
 import { Button } from "@paisaspend/ui/components/button";
-import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "@paisaspend/ui/components/card";
 import { Checkbox } from "@paisaspend/ui/components/motion/checkbox";
-import { Input } from "@paisaspend/ui/components/motion/input";
 import {
-	MultiSelect,
-	MultiSelectContent,
-	MultiSelectEmpty,
-	MultiSelectInput,
-	MultiSelectItem,
-	MultiSelectList,
-	MultiSelectTrigger,
-	MultiSelectValue,
-} from "@paisaspend/ui/components/motion/multi-select";
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@paisaspend/ui/components/motion/dropdown-menu";
 import {
 	Select,
 	SelectContent,
@@ -24,28 +14,29 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@paisaspend/ui/components/motion/select";
-import {
-	Table,
-	type TableColumn,
-} from "@paisaspend/ui/components/motion/table";
+import { Switch } from "@paisaspend/ui/components/motion/switch";
 import {
 	Tabs,
 	TabsContent,
 	TabsList,
 	TabsTrigger,
 } from "@paisaspend/ui/components/motion/tabs";
-import { Tooltip } from "@paisaspend/ui/components/motion/tooltip";
+import { cn } from "@paisaspend/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+	Check,
 	Copy,
+	Link2,
 	Mail,
-	MailPlus,
+	MoreHorizontal,
 	PauseCircle,
 	PlayCircle,
+	RefreshCw,
 	Trash2,
 	UserCog,
+	UserPlus,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -56,8 +47,149 @@ import {
 import { orpc } from "@/utils/orpc";
 import { ConfirmDialog } from "./confirm-dialog";
 import { PanelErrorState, TableSkeleton } from "./panel-state";
-import { StatusBadge } from "./status-badge";
 import { hasPerm, type RbacContextData } from "./types";
+
+const relativeFormat = new Intl.RelativeTimeFormat(undefined, {
+	numeric: "auto",
+});
+
+/** "2 hours ago", "yesterday", "in 6 days". */
+function formatRelative(value: Date | string): string {
+	const diffSeconds = (new Date(value).getTime() - Date.now()) / 1000;
+	const units: [Intl.RelativeTimeFormatUnit, number][] = [
+		["year", 31_536_000],
+		["month", 2_592_000],
+		["week", 604_800],
+		["day", 86_400],
+		["hour", 3_600],
+		["minute", 60],
+	];
+	for (const [unit, seconds] of units) {
+		if (Math.abs(diffSeconds) >= seconds) {
+			return relativeFormat.format(Math.round(diffSeconds / seconds), unit);
+		}
+	}
+	return "just now";
+}
+
+/** "organization_member,organization_admin" -> "Member, Admin" */
+function formatInviteRoles(slugs: string): string {
+	return slugs
+		.split(",")
+		.map((slug) =>
+			slug
+				.trim()
+				.replace(/^organization_/, "")
+				.replace(/_/g, " "),
+		)
+		.filter(Boolean)
+		.map((label) => label.charAt(0).toUpperCase() + label.slice(1))
+		.join(", ");
+}
+
+function getInitials(name: string): string {
+	return (
+		name
+			.trim()
+			.split(/\s+/)
+			.slice(0, 2)
+			.map((part) => part[0]?.toUpperCase() ?? "")
+			.join("") || "?"
+	);
+}
+
+function MemberAvatar({
+	name,
+	image,
+	dimmed,
+}: {
+	name: string;
+	image: string | null;
+	dimmed?: boolean;
+}) {
+	return image ? (
+		<img
+			src={image}
+			alt=""
+			width={36}
+			height={36}
+			className={cn(
+				"size-9 shrink-0 rounded-full object-cover",
+				dimmed && "opacity-50 grayscale",
+			)}
+		/>
+	) : (
+		<span
+			aria-hidden="true"
+			className={cn(
+				"bg-muted text-foreground grid size-9 shrink-0 place-items-center rounded-full text-xs font-semibold",
+				dimmed && "opacity-50",
+			)}
+		>
+			{getInitials(name)}
+		</span>
+	);
+}
+
+function SeatMeter({
+	seats,
+}: {
+	seats: { limit: number; used: number; available: number };
+}) {
+	const segments = Math.min(seats.limit, 20);
+	const filled = Math.round(
+		(Math.min(seats.used, seats.limit) / seats.limit) * segments,
+	);
+	return (
+		<div className="hidden min-w-0 shrink-0 sm:grid sm:gap-1.5">
+			<div className="flex items-baseline justify-between gap-4 text-xs">
+				<span className="text-muted-foreground">
+					<span className="text-foreground font-semibold tabular-nums">
+						{seats.used}
+					</span>{" "}
+					of <span className="tabular-nums">{seats.limit}</span> seats used
+				</span>
+				<span
+					className={cn(
+						"tabular-nums",
+						seats.available === 0
+							? "text-destructive"
+							: "text-muted-foreground",
+					)}
+				>
+					{seats.available === 0 ? "Full" : `${seats.available} left`}
+				</span>
+			</div>
+			<meter
+				aria-label="Seats used"
+				min={0}
+				max={seats.limit}
+				value={seats.used}
+				className="sr-only"
+			/>
+			<div aria-hidden="true" className="flex gap-1">
+				{Array.from({ length: segments }, (_, i) => (
+					<span
+						// biome-ignore lint/suspicious/noArrayIndexKey: fixed-length decorative segments
+						key={i}
+						className={cn(
+							"h-1.5 w-3 rounded-full transition-colors duration-150 ease-out",
+							i < filled ? "bg-lime ring-ink/15 ring-1 ring-inset" : "bg-muted",
+						)}
+					/>
+				))}
+			</div>
+		</div>
+	);
+}
+
+function CountChip({ value }: { value: number }) {
+	return (
+		<span className="ml-1.5 inline-grid min-w-5 place-items-center rounded-full bg-current/12 px-1.5 text-[11px] font-medium tabular-nums opacity-80">
+			{value}
+		</span>
+	);
+}
 
 export function AdminMembersPanel({
 	organizationId,
@@ -100,12 +232,37 @@ export function AdminMembersPanel({
 		enabled: canReadRoles,
 	});
 
+	const linkQuery = useQuery({
+		...orpc.inviteLinks.get.queryOptions({ input: { organizationId } }),
+		enabled: canInvite,
+	});
+	const linkKey = orpc.inviteLinks.get.queryKey({ input: { organizationId } });
+	const onLinkSaved = (link: typeof linkQuery.data) => {
+		queryClient.setQueryData(linkKey, link);
+		invalidateAll();
+	};
+	const updateLinkMutation = useMutation(
+		orpc.inviteLinks.update.mutationOptions({
+			onSuccess: onLinkSaved,
+			onError: (err) => toast.error(err.message),
+		}),
+	);
+	const resetLinkMutation = useMutation(
+		orpc.inviteLinks.reset.mutationOptions({
+			onSuccess: (link) => {
+				onLinkSaved(link);
+				toast.success("Old link stopped working. New link ready.");
+			},
+			onError: (err) => toast.error(err.message),
+		}),
+	);
+	const [copied, setCopied] = useState(false);
+
 	const [inviteEmail, setInviteEmail] = useState("");
 	const [inviteRoleIds, setInviteRoleIds] = useState<string[]>([
 		"sys:org:organization_member",
 	]);
 	const [inviteHours, setInviteHours] = useState(168);
-	const [lastInviteId, setLastInviteId] = useState<string | null>(null);
 	const activeSubTab: MembersSubTab = canInvite
 		? (searchTab ?? storedSubTab)
 		: "members";
@@ -137,7 +294,6 @@ export function AdminMembersPanel({
 			onSuccess: (inv) => {
 				toast.success(`Invitation created for ${inv.email}`);
 				setInviteEmail("");
-				setLastInviteId(inv.id);
 				invalidateAll();
 			},
 			onError: (err) => toast.error(err.message),
@@ -195,216 +351,25 @@ export function AdminMembersPanel({
 	type MemberRow = (typeof members)[number];
 	type InvitationRow = (typeof invitations)[number];
 
-	const memberColumns = useMemo<TableColumn<MemberRow>[]>(
-		() => [
-			{
-				key: "userName",
-				header: "Member",
-				sortable: true,
-				width: "1.4fr",
-				cell: (m) => (
-					<div className="min-w-0 py-1">
-						<div className="truncate font-semibold">
-							{m.userName}{" "}
-							{m.userId === currentUserId && (
-								<span className="text-muted-foreground text-xs font-normal">
-									(you)
-								</span>
-							)}
-						</div>
-						<div className="text-muted-foreground truncate text-xs">
-							{m.userEmail}
-						</div>
-					</div>
-				),
-			},
-			{
-				key: "status",
-				header: "Status",
-				sortable: true,
-				width: "130px",
-				cell: (m) => (
-					<StatusBadge
-						tone={m.status === "suspended" ? "suspended" : "active"}
-						label={m.status}
-					/>
-				),
-			},
-			{
-				key: "roles",
-				header: "Roles",
-				width: "1.3fr",
-				cell: (m) => (
-					<div className="flex flex-wrap gap-1.5">
-						{m.roles.map((r) => (
-							<StatusBadge
-								key={r.id}
-								tone={r.isSystem ? "system" : "neutral"}
-								label={r.name}
-								showIcon={false}
-							/>
-						))}
-					</div>
-				),
-			},
-			{
-				key: "actions",
-				header: "Actions",
-				align: "right",
-				width: "240px",
-				cell: (m) => {
-					const isSelf = m.userId === currentUserId;
-					const isOwner = m.roles.some((r) => r.slug === "organization_owner");
-					const canModifyTarget = !isOwner || isOrganizationOwner;
+	const seats = membersQuery.data?.seats;
+	const seatsFull = Boolean(seats && seats.available <= 0);
+	const pendingInvites = invitations.filter((inv) => inv.status === "pending");
+	const link = linkQuery.data ?? null;
+	const linkUrl = link ? `${window.location.origin}/join/${link.token}` : null;
+	const linkBusy = updateLinkMutation.isPending || resetLinkMutation.isPending;
+	const linkRoles = assignableRoles.filter(
+		(r) => r.slug !== "organization_owner",
+	);
 
-					return (
-						<div className="flex flex-wrap justify-end gap-1.5">
-							{canUpdateRoles && canModifyTarget && (
-								<Button
-									type="button"
-									variant="outline"
-									size="xs"
-									onClick={() => {
-										setEditingMember({ userId: m.userId, name: m.userName });
-										setEditingRoleIds(m.roles.map((r) => r.id));
-									}}
-								>
-									<UserCog className="size-3" />
-									Roles
-								</Button>
-							)}
-							{canSuspend && canModifyTarget && !isSelf && (
-								<Button
-									type="button"
-									variant="outline"
-									size="xs"
-									disabled={setStatusMutation.isPending}
-									onClick={() =>
-										setStatusMutation.mutate({
-											organizationId,
-											userId: m.userId,
-											status: m.status === "active" ? "suspended" : "active",
-										})
-									}
-								>
-									{m.status === "active" ? (
-										<>
-											<PauseCircle className="size-3" />
-											Suspend
-										</>
-									) : (
-										<>
-											<PlayCircle className="size-3" />
-											Activate
-										</>
-									)}
-								</Button>
-							)}
-							{canRemove && canModifyTarget && !isSelf && (
-								<Button
-									type="button"
-									variant="destructive"
-									size="xs"
-									onClick={() =>
-										setRemoveTarget({ userId: m.userId, name: m.userName })
-									}
-								>
-									<Trash2 className="size-3" />
-									Remove
-								</Button>
-							)}
-						</div>
-					);
-				},
-			},
-		],
-		[
-			currentUserId,
-			isOrganizationOwner,
-			canUpdateRoles,
-			canSuspend,
-			canRemove,
+	const submitInvite = () => {
+		if (!inviteEmail.trim() || inviteRoleIds.length === 0) return;
+		inviteMutation.mutate({
 			organizationId,
-			setStatusMutation,
-		],
-	);
-
-	const invitationColumns = useMemo<TableColumn<InvitationRow>[]>(
-		() => [
-			{
-				key: "email",
-				header: "Email",
-				sortable: true,
-				width: "1.4fr",
-				cell: (inv) => <span className="font-medium">{inv.email}</span>,
-			},
-			{
-				key: "role",
-				header: "Roles",
-				width: "1.1fr",
-				cell: (inv) => <span className="text-xs">{inv.role}</span>,
-			},
-			{
-				key: "status",
-				header: "Status",
-				sortable: true,
-				width: "130px",
-				cell: (inv) => {
-					const isExpired =
-						inv.status === "pending" &&
-						new Date(inv.expiresAt).getTime() <= Date.now();
-					return (
-						<StatusBadge
-							tone={
-								inv.status === "accepted"
-									? "active"
-									: inv.status === "pending" && !isExpired
-										? "pending"
-										: "archived"
-							}
-							label={isExpired ? "expired" : inv.status}
-						/>
-					);
-				},
-			},
-			{
-				key: "expiresAt",
-				header: "Expires",
-				sortable: true,
-				width: "130px",
-				sortValue: (inv) => new Date(inv.expiresAt).getTime(),
-				cell: (inv) => (
-					<span className="text-muted-foreground text-xs tabular-nums">
-						{new Date(inv.expiresAt).toLocaleDateString()}
-					</span>
-				),
-			},
-			{
-				key: "action",
-				header: "Action",
-				align: "right",
-				width: "110px",
-				cell: (inv) =>
-					inv.status === "pending" && canRemove ? (
-						<Button
-							type="button"
-							variant="ghost"
-							size="xs"
-							disabled={cancelInviteMutation.isPending}
-							onClick={() =>
-								cancelInviteMutation.mutate({
-									organizationId,
-									invitationId: inv.id,
-								})
-							}
-						>
-							Cancel
-						</Button>
-					) : null,
-			},
-		],
-		[canRemove, cancelInviteMutation, organizationId],
-	);
+			email: inviteEmail.trim(),
+			roleIds: inviteRoleIds,
+			expiresInHours: inviteHours,
+		});
+	};
 
 	if (membersQuery.isLoading) {
 		return <TableSkeleton rows={4} withFormCard={canInvite} />;
@@ -421,195 +386,407 @@ export function AdminMembersPanel({
 		);
 	}
 
-	return (
-		<div className="grid gap-6">
-			{canInvite && (
-				<Card size="sm" tone="soft">
-					<CardHeader>
-						<CardTitle className="flex items-center gap-2 text-base">
-							<MailPlus className="size-4" aria-hidden="true" />
-							Invite member
-						</CardTitle>
-					</CardHeader>
-					<CardContent className="grid gap-4">
-						<form
-							className="grid gap-3 md:grid-cols-[minmax(0,1.5fr)_160px_auto]"
-							onSubmit={(e) => {
-								e.preventDefault();
-								if (!inviteEmail.trim() || inviteRoleIds.length === 0) return;
-								inviteMutation.mutate({
-									organizationId,
-									email: inviteEmail.trim(),
-									roleIds: inviteRoleIds,
-									expiresInHours: inviteHours,
-								});
-							}}
+	const renderMember = (m: MemberRow) => {
+		const isSelf = m.userId === currentUserId;
+		const isOwner = m.roles.some((r) => r.slug === "organization_owner");
+		const canModifyTarget = !isOwner || isOrganizationOwner;
+		const showRoles = canUpdateRoles && canModifyTarget;
+		const showSuspend = canSuspend && canModifyTarget && !isSelf;
+		const showRemove = canRemove && canModifyTarget && !isSelf;
+		const roleLabel =
+			m.roles
+				.filter((r) => r.slug !== "organization_owner")
+				.map((r) => r.name.replace(/^Organization /, ""))
+				.join(", ") || (isOwner ? "Owner" : "No role");
+		const suspended = m.status === "suspended";
+
+		return (
+			<li
+				key={m.id}
+				className="hover:bg-muted/40 flex items-center gap-3 px-4 py-3 transition-colors duration-150 ease-out sm:px-5"
+			>
+				<MemberAvatar
+					name={m.userName}
+					image={m.userImage}
+					dimmed={suspended}
+				/>
+				<div className="min-w-0 flex-1">
+					<div className="flex min-w-0 items-center gap-2">
+						<span
+							className={cn(
+								"truncate text-sm font-medium",
+								suspended && "text-muted-foreground",
+							)}
 						>
-							<Input
-								id="invite-email"
-								label="Member email"
-								type="email"
-								required
-								leftIcon={<Mail />}
-								placeholder="colleague@company.com"
-								value={inviteEmail}
-								onChange={setInviteEmail}
-								classNames={{
-									label: "text-xs font-semibold",
-									field: "h-10 bg-card",
-									input: "text-sm",
-								}}
-							/>
-
-							<div className="flex flex-col gap-1.5">
-								<span
-									id="invite-expiry-label"
-									className="text-foreground px-1 text-xs font-semibold"
+							{m.userName}
+						</span>
+						{isSelf && (
+							<span className="text-muted-foreground shrink-0 text-xs">
+								you
+							</span>
+						)}
+						{isOwner && roleLabel !== "Owner" && (
+							<span className="border-border text-muted-foreground shrink-0 rounded-full border px-2 py-px text-[11px]">
+								Owner
+							</span>
+						)}
+					</div>
+					<p className="text-muted-foreground truncate text-xs">
+						{m.userEmail}
+					</p>
+				</div>
+				<div className="hidden shrink-0 text-right sm:block">
+					<p className="text-sm font-medium">{roleLabel}</p>
+					<p
+						className={cn(
+							"text-xs tabular-nums",
+							suspended ? "text-destructive" : "text-muted-foreground",
+						)}
+					>
+						{suspended ? "Suspended" : `Joined ${formatRelative(m.createdAt)}`}
+					</p>
+				</div>
+				{showRoles || showSuspend || showRemove ? (
+					<DropdownMenu>
+						<DropdownMenuTrigger>
+							<button
+								type="button"
+								aria-label={`Actions for ${m.userName}`}
+								className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring grid size-8 shrink-0 cursor-pointer place-items-center rounded-full transition-colors duration-150 ease-out outline-none focus-visible:ring-2"
+							>
+								<MoreHorizontal className="size-4" aria-hidden="true" />
+							</button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end" className="bg-card min-w-44">
+							{showRoles && (
+								<DropdownMenuItem
+									onSelect={() => {
+										setEditingMember({ userId: m.userId, name: m.userName });
+										setEditingRoleIds(m.roles.map((r) => r.id));
+									}}
 								>
-									Expires in
-								</span>
-								<Select
-									value={String(inviteHours)}
-									onValueChange={(v) => setInviteHours(Number(v))}
-								>
-									<SelectTrigger
-										aria-labelledby="invite-expiry-label"
-										className="bg-card h-10"
-									>
-										<SelectValue placeholder="Expires in" />
-									</SelectTrigger>
-									<SelectContent className="bg-card z-30">
-										<SelectItem value="24">24 hours</SelectItem>
-										<SelectItem value="72">3 days</SelectItem>
-										<SelectItem value="168">7 days</SelectItem>
-										<SelectItem value="336">14 days</SelectItem>
-									</SelectContent>
-								</Select>
-							</div>
-
-							<div className="flex items-end">
-								<Button
-									type="submit"
-									size="sm"
-									className="w-full rounded-full md:w-auto"
-									disabled={
-										inviteMutation.isPending || inviteRoleIds.length === 0
+									<UserCog aria-hidden="true" />
+									Change roles
+								</DropdownMenuItem>
+							)}
+							{showSuspend && (
+								<DropdownMenuItem
+									disabled={setStatusMutation.isPending}
+									onSelect={() =>
+										setStatusMutation.mutate({
+											organizationId,
+											userId: m.userId,
+											status: suspended ? "active" : "suspended",
+										})
 									}
 								>
-									{inviteMutation.isPending ? "Sending…" : "Create invite"}
-								</Button>
+									{suspended ? (
+										<PlayCircle aria-hidden="true" />
+									) : (
+										<PauseCircle aria-hidden="true" />
+									)}
+									{suspended ? "Reactivate" : "Suspend"}
+								</DropdownMenuItem>
+							)}
+							{showRemove && (
+								<>
+									<DropdownMenuSeparator />
+									<DropdownMenuItem
+										tone="destructive"
+										onSelect={() =>
+											setRemoveTarget({ userId: m.userId, name: m.userName })
+										}
+									>
+										<Trash2 aria-hidden="true" />
+										Remove
+									</DropdownMenuItem>
+								</>
+							)}
+						</DropdownMenuContent>
+					</DropdownMenu>
+				) : (
+					<span className="size-8 shrink-0" aria-hidden="true" />
+				)}
+			</li>
+		);
+	};
+
+	const renderInvite = (inv: InvitationRow) => {
+		const expired = new Date(inv.expiresAt).getTime() <= Date.now();
+		return (
+			<li
+				key={inv.id}
+				className="hover:bg-muted/40 flex items-center gap-3 px-4 py-3 transition-colors duration-150 ease-out sm:px-5"
+			>
+				<span className="bg-muted text-muted-foreground grid size-9 shrink-0 place-items-center rounded-full">
+					<Mail className="size-4" aria-hidden="true" />
+				</span>
+				<div className="min-w-0 flex-1">
+					<p className="truncate text-sm font-medium">{inv.email}</p>
+					<p className="text-muted-foreground truncate text-xs">
+						Invited by {inv.inviterName}
+					</p>
+				</div>
+				<div className="hidden shrink-0 text-right sm:block">
+					<p className="text-sm font-medium">{formatInviteRoles(inv.role)}</p>
+					<p
+						className={cn(
+							"text-xs tabular-nums",
+							expired ? "text-destructive" : "text-muted-foreground",
+						)}
+					>
+						{expired ? "Expired" : `Expires ${formatRelative(inv.expiresAt)}`}
+					</p>
+				</div>
+				{canRemove ? (
+					<Button
+						type="button"
+						variant="ghost"
+						size="xs"
+						className="text-muted-foreground hover:text-destructive rounded-full"
+						disabled={cancelInviteMutation.isPending}
+						onClick={() =>
+							cancelInviteMutation.mutate({
+								organizationId,
+								invitationId: inv.id,
+							})
+						}
+					>
+						Revoke
+					</Button>
+				) : null}
+			</li>
+		);
+	};
+
+	return (
+		<div className="grid gap-6">
+			<div className="border-border bg-card grid overflow-hidden rounded-2xl border">
+				{canInvite && (
+					<section
+						aria-label="Invite teammates"
+						className="border-border bg-muted/20 divide-border/70 grid divide-y border-b"
+					>
+						<form
+							className="flex flex-wrap items-end gap-2 px-4 py-3 sm:px-5"
+							onSubmit={(e) => {
+								e.preventDefault();
+								submitInvite();
+							}}
+						>
+							<div className="flex min-w-0 flex-1 basis-64 items-center gap-2">
+								<UserPlus
+									className="text-muted-foreground size-4 shrink-0 self-center"
+									aria-hidden="true"
+								/>
+								<label htmlFor="invite-email" className="sr-only">
+									Email
+								</label>
+								<div className="border-border bg-background focus-within:ring-ring flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border px-3.5 focus-within:ring-2">
+									<Mail
+										className="text-muted-foreground size-3.5 shrink-0"
+										aria-hidden="true"
+									/>
+									<input
+										id="invite-email"
+										type="email"
+										required
+										placeholder="Invite by email"
+										value={inviteEmail}
+										onChange={(e) => setInviteEmail(e.target.value)}
+										className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
+									/>
+								</div>
 							</div>
+							{assignableRoles.length > 0 && (
+								<Select
+									value={inviteRoleIds[0] ?? ""}
+									onValueChange={(roleId) => setInviteRoleIds([roleId])}
+								>
+									<SelectTrigger
+										aria-label="Role"
+										className="bg-background h-9 w-auto min-w-28 text-sm"
+									>
+										<SelectValue placeholder="Role" />
+									</SelectTrigger>
+									<SelectContent className="bg-card z-30">
+										{assignableRoles.map((role) => (
+											<SelectItem key={role.id} value={role.id}>
+												{role.name.replace(/^Organization /, "")}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+							)}
+							<Select
+								value={String(inviteHours)}
+								onValueChange={(v) => setInviteHours(Number(v))}
+							>
+								<SelectTrigger
+									aria-label="Invite expires in"
+									className="bg-background h-9 w-auto min-w-28 text-sm"
+								>
+									<SelectValue placeholder="Expires" />
+								</SelectTrigger>
+								<SelectContent className="bg-card z-30">
+									<SelectItem value="24">24 hours</SelectItem>
+									<SelectItem value="72">3 days</SelectItem>
+									<SelectItem value="168">7 days</SelectItem>
+									<SelectItem value="336">14 days</SelectItem>
+								</SelectContent>
+							</Select>
+							<Button
+								type="submit"
+								variant="lime"
+								size="xs"
+								className="h-9 rounded-full px-4 disabled:opacity-50"
+								disabled={
+									inviteMutation.isPending ||
+									inviteRoleIds.length === 0 ||
+									!inviteEmail.trim() ||
+									seatsFull
+								}
+								title={seatsFull ? "No seats left" : undefined}
+							>
+								{inviteMutation.isPending ? "Sending…" : "Send invite"}
+							</Button>
 						</form>
 
-						{assignableRoles.length > 0 && (
-							<div className="flex flex-col gap-1.5">
-								<span className="text-foreground px-1 text-xs font-semibold">
-									Organization roles
-								</span>
-								<MultiSelect
-									value={inviteRoleIds}
-									onValueChange={setInviteRoleIds}
-								>
-									<MultiSelectTrigger className="bg-card min-h-10">
-										<MultiSelectValue placeholder="Select one or more roles…" />
-										<MultiSelectInput aria-label="Filter organization roles" />
-									</MultiSelectTrigger>
-									<MultiSelectContent className="bg-card">
-										<MultiSelectList ariaLabel="Organization roles checklist">
-											{assignableRoles.map((role) => (
-												<MultiSelectItem
-													key={role.id}
-													value={role.id}
-													textValue={role.name}
-												>
-													{role.name}
-												</MultiSelectItem>
+						<div className="flex flex-wrap items-center gap-2 px-4 py-3 sm:px-5">
+							<Link2
+								className="text-muted-foreground size-4 shrink-0"
+								aria-hidden="true"
+							/>
+							<Switch
+								checked={Boolean(link?.enabled)}
+								disabled={linkBusy || linkQuery.isLoading}
+								label="Invite link"
+								onCheckedChange={(enabled) =>
+									updateLinkMutation.mutate({ organizationId, enabled })
+								}
+								className="[&_button[data-state=checked]]:bg-lime shrink-0 gap-2 text-sm [&_button]:h-6 [&_button]:w-10 [&_button>div]:size-4 [&_button>div>div]:size-4"
+							/>
+							{link?.enabled && linkUrl ? (
+								<>
+									<div className="border-border bg-background flex h-9 min-w-0 flex-1 basis-56 items-center gap-1 rounded-full border pr-1 pl-3.5">
+										<code className="text-muted-foreground min-w-0 flex-1 truncate font-mono text-xs">
+											{linkUrl.replace(/^https?:\/\//, "")}
+										</code>
+										<button
+											type="button"
+											aria-label="Copy invite link"
+											onClick={() => {
+												navigator.clipboard?.writeText(linkUrl);
+												setCopied(true);
+												toast.success("Invite link copied");
+												window.setTimeout(() => setCopied(false), 1500);
+											}}
+											className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring grid size-7 shrink-0 cursor-pointer place-items-center rounded-full transition-[color,background-color,transform] duration-150 ease-out outline-none focus-visible:ring-2 active:scale-95"
+										>
+											{copied ? (
+												<Check className="size-3.5" aria-hidden="true" />
+											) : (
+												<Copy className="size-3.5" aria-hidden="true" />
+											)}
+										</button>
+									</div>
+									<Select
+										disabled={linkBusy}
+										value={link.roleId}
+										onValueChange={(roleId) =>
+											updateLinkMutation.mutate({ organizationId, roleId })
+										}
+									>
+										<SelectTrigger
+											aria-label="Invite link role"
+											className="bg-background h-9 w-auto min-w-28 text-sm"
+										>
+											<SelectValue placeholder="Role" />
+										</SelectTrigger>
+										<SelectContent className="bg-card z-30">
+											{linkRoles.map((role) => (
+												<SelectItem key={role.id} value={role.id}>
+													{role.name.replace(/^Organization /, "")}
+												</SelectItem>
 											))}
-											<MultiSelectEmpty>No matching roles.</MultiSelectEmpty>
-										</MultiSelectList>
-									</MultiSelectContent>
-								</MultiSelect>
-							</div>
-						)}
-
-						{lastInviteId && (
-							<div className="border-border bg-card flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-xs">
-								<span>
-									In-app invite ready in <strong>/app/user</strong> · ID{" "}
-									<code className="font-mono font-semibold">
-										{lastInviteId}
-									</code>
-								</span>
-								<Tooltip content="Copy invite ID" side="top" arrow>
+										</SelectContent>
+									</Select>
+									<span className="text-muted-foreground text-xs whitespace-nowrap tabular-nums">
+										{new Date(link.expiresAt).getTime() <= Date.now()
+											? "Expired"
+											: `Expires ${formatRelative(link.expiresAt)}`}
+									</span>
 									<Button
 										type="button"
-										variant="outline"
+										variant="ghost"
 										size="xs"
-										onClick={() => {
-											navigator.clipboard?.writeText(lastInviteId);
-											toast.success("Invite ID copied");
-										}}
+										className="text-muted-foreground h-9 rounded-full"
+										disabled={linkBusy}
+										onClick={() => resetLinkMutation.mutate({ organizationId })}
 									>
-										<Copy className="size-3" />
-										Copy ID
+										<RefreshCw className="size-3" aria-hidden="true" />
+										Reset
 									</Button>
-								</Tooltip>
-							</div>
-						)}
-					</CardContent>
-				</Card>
-			)}
+								</>
+							) : (
+								<span className="text-muted-foreground text-xs">
+									Turn on to share a link anyone can join with after signing in.
+								</span>
+							)}
+						</div>
+					</section>
+				)}
 
-			<Card size="sm">
-				<CardContent className="pt-2">
+				<section aria-label="Directory" className="min-w-0">
 					<Tabs
 						value={activeSubTab}
 						onValueChange={handleSubTabChange}
-						variant="underline"
+						variant="segment"
 					>
-						<TabsList aria-label="Directory sections">
-							<TabsTrigger value="members">
-								Members (<span className="tabular-nums">{members.length}</span>)
-							</TabsTrigger>
-							{canInvite && (
-								<TabsTrigger value="invitations">
-									Invitations (
-									<span className="tabular-nums">{invitations.length}</span>)
+						<div className="flex items-center justify-between gap-3 px-4 pt-4 pb-3 sm:px-5">
+							<TabsList aria-label="Directory sections">
+								<TabsTrigger value="members">
+									Members
+									<CountChip value={members.length} />
 								</TabsTrigger>
-							)}
-						</TabsList>
+								{canInvite && (
+									<TabsTrigger value="invitations">
+										Pending
+										<CountChip value={pendingInvites.length} />
+									</TabsTrigger>
+								)}
+							</TabsList>
+							{seats && <SeatMeter seats={seats} />}
+						</div>
 
-						<TabsContent value="members" className="pt-4">
-							<Table
-								data={members}
-								columns={memberColumns}
-								getRowId={(m) => m.id}
-								rowHeight={62}
-								height={Math.min(440, Math.max(170, members.length * 62 + 52))}
-								emptyState="No organization members yet."
-								className="rounded-xl"
-							/>
+						<TabsContent value="members">
+							{members.length === 0 ? (
+								<p className="text-muted-foreground px-5 py-10 text-center text-sm">
+									No members yet.
+								</p>
+							) : (
+								<ul className="divide-border/70 border-border/70 divide-y border-t">
+									{members.map(renderMember)}
+								</ul>
+							)}
 						</TabsContent>
 
 						{canInvite && (
-							<TabsContent value="invitations" className="pt-4">
-								<Table
-									data={invitations}
-									columns={invitationColumns}
-									getRowId={(inv) => inv.id}
-									rowHeight={56}
-									height={Math.min(
-										420,
-										Math.max(170, invitations.length * 56 + 52),
-									)}
-									emptyState="No invitations sent yet."
-									className="rounded-xl"
-								/>
+							<TabsContent value="invitations">
+								{pendingInvites.length === 0 ? (
+									<p className="text-muted-foreground border-border/70 border-t px-5 py-10 text-center text-sm">
+										No pending invitations.
+									</p>
+								) : (
+									<ul className="divide-border/70 border-border/70 divide-y border-t">
+										{pendingInvites.map(renderInvite)}
+									</ul>
+								)}
 							</TabsContent>
 						)}
 					</Tabs>
-				</CardContent>
-			</Card>
+				</section>
+			</div>
 
 			<ConfirmDialog
 				open={Boolean(editingMember)}

@@ -6,6 +6,63 @@ export const ORG_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const MIN_ORG_SLUG_LENGTH = 2;
 export const MAX_ORG_SLUG_LENGTH = 48;
 
+/**
+ * Slugs that would collide with app routes, infrastructure hostnames or
+ * read as official. Workspaces can never claim these.
+ */
+export const RESERVED_ORG_SLUGS: ReadonlySet<string> = new Set([
+	"about",
+	"account",
+	"accounts",
+	"admin",
+	"administrator",
+	"api",
+	"app",
+	"apps",
+	"assets",
+	"auth",
+	"billing",
+	"blog",
+	"dashboard",
+	"dev",
+	"docs",
+	"help",
+	"home",
+	"legal",
+	"login",
+	"logout",
+	"mail",
+	"new",
+	"null",
+	"onboarding",
+	"paisaspend",
+	"platform",
+	"pricing",
+	"privacy",
+	"register",
+	"root",
+	"security",
+	"settings",
+	"signin",
+	"signout",
+	"signup",
+	"staging",
+	"static",
+	"status",
+	"support",
+	"system",
+	"terms",
+	"test",
+	"undefined",
+	"user",
+	"users",
+	"www",
+]);
+
+export function isReservedOrgSlug(slug: string): boolean {
+	return RESERVED_ORG_SLUGS.has(slug.trim().toLowerCase());
+}
+
 export interface SlugCooldownInfo {
 	canChangeSlug: boolean;
 	lastChangedAt: Date;

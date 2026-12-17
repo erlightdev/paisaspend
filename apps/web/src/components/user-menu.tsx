@@ -70,7 +70,9 @@ export default function UserMenu() {
 					<span className="truncate">{session.user.email}</span>
 				</DropdownMenuLabel>
 				<DropdownMenuSeparator />
-				<DropdownMenuItem onSelect={() => navigate({ to: "/app/user" })}>
+				<DropdownMenuItem
+					onSelect={() => navigate({ to: "/app/user/dashboard" })}
+				>
 					<LayoutDashboard aria-hidden="true" />
 					User Dashboard
 				</DropdownMenuItem>

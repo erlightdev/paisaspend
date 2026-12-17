@@ -715,6 +715,27 @@ describe("Multi-Tenant RBAC & Organization Management Integration", () => {
 		expect(takenCheck.reason).toBe("taken");
 		expect(takenCheck.suggestedSlug).not.toBe(takenSlug);
 
+		const reservedCheck = await newcomer.rpc.organization.checkAvailability({
+			slug: "admin",
+		});
+		expect(reservedCheck.available).toBe(false);
+		expect(reservedCheck.reason).toBe("reserved");
+
+		// Submitting a taken or reserved slug is refused without completing
+		// onboarding, so the user can pick another one.
+		for (const badSlug of [takenSlug, "admin"]) {
+			await expectError(
+				newcomer.rpc.onboarding.complete({
+					firstName: "Priya",
+					lastName: "Sharma",
+					organizationSlug: badSlug,
+				}),
+				"CONFLICT",
+			);
+		}
+		const stillPending = await newcomer.rpc.rbac.context();
+		expect(stillPending.user.onboardingCompletedAt).toBeNull();
+
 		const uniqueSlug = `priya-sharma-${RUN_ID}`;
 		const freeCheck = await newcomer.rpc.organization.checkAvailability({
 			slug: uniqueSlug,
@@ -744,6 +765,23 @@ describe("Multi-Tenant RBAC & Organization Management Integration", () => {
 		expect(onboardedCtx.user.onboardingCompletedAt).not.toBeNull();
 		expect(onboardedCtx.activeOrganization?.slug).toBe(uniqueSlug);
 		expect(onboardedCtx.activeOrganization?.isOrganizationCreator).toBe(true);
+
+		// Two people racing for one slug: exactly one wins, the other gets a
+		// readable CONFLICT instead of a database error.
+		const racerA = await signUpUser("Racer A", "race-a");
+		const racerB = await signUpUser("Racer B", "race-b");
+		const raceSlug = `race-${RUN_ID}`;
+		const results = await Promise.allSettled(
+			[racerA, racerB].map((racer) =>
+				racer.rpc.organization.create({ name: "Race Org", slug: raceSlug }),
+			),
+		);
+		const winners = results.filter((r) => r.status === "fulfilled");
+		const losers = results.filter((r) => r.status === "rejected");
+		expect(winners).toHaveLength(1);
+		expect(losers).toHaveLength(1);
+		for (const r of winners) createdOrgIds.push(r.value.id);
+		expect((losers[0]?.reason as { code?: string }).code).toBe("CONFLICT");
 
 		// Renaming organization anytime succeeds
 		const renamed = await newcomer.rpc.organization.update({

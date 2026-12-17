@@ -29,7 +29,11 @@ import {
 	MIN_ORG_SLUG_LENGTH,
 	ORG_SLUG_REGEX,
 } from "../rbac/org-policy";
-import { createOwnedOrganizationInTx } from "../rbac/org-slug";
+import {
+	assertOrganizationSlugUsable,
+	createOwnedOrganizationInTx,
+	rethrowSlugConflict,
+} from "../rbac/org-slug";
 
 export const platformOrgProcedures = {
 	listOrganizations: protectedProcedure.handler(async ({ context }) => {
@@ -298,6 +302,7 @@ export const platformOrgProcedures = {
 					),
 				logo: z.string().trim().url().nullable().optional().or(z.literal("")),
 				status: z.enum(["active", "suspended", "archived"]),
+				seatLimit: z.number().int().min(1).max(10_000).optional(),
 			}),
 		)
 		.handler(async ({ context, input }) => {
@@ -329,17 +334,11 @@ export const platformOrgProcedures = {
 
 			const isSlugChanged = input.slug !== existing.slug;
 			if (isSlugChanged) {
-				const [conflict] = await context.db
-					.select({ id: organization.id })
-					.from(organization)
-					.where(eq(organization.slug, input.slug))
-					.limit(1);
-
-				if (conflict && conflict.id !== input.organizationId) {
-					throw new ORPCError("BAD_REQUEST", {
-						message: "This organization slug is already taken.",
-					});
-				}
+				await assertOrganizationSlugUsable(
+					context.db,
+					input.slug,
+					input.organizationId,
+				);
 			}
 
 			const now = new Date();
@@ -351,12 +350,16 @@ export const platformOrgProcedures = {
 						slug: input.slug,
 						...(isSlugChanged ? { slugUpdatedAt: now } : {}),
 						...(input.logo !== undefined ? { logo: input.logo || null } : {}),
+						...(input.seatLimit !== undefined
+							? { seatLimit: input.seatLimit }
+							: {}),
 						status: input.status,
 						archivedAt:
 							input.status === "archived" ? (existing.archivedAt ?? now) : null,
 					})
 					.where(eq(organization.id, input.organizationId))
-					.returning();
+					.returning()
+					.catch(rethrowSlugConflict);
 
 				await recordAuditLog(tx, {
 					actorUserId: context.user.id,
@@ -372,6 +375,8 @@ export const platformOrgProcedures = {
 						nextSlug: input.slug,
 						previousStatus: existing.status,
 						nextStatus: input.status,
+						previousSeatLimit: existing.seatLimit,
+						nextSeatLimit: input.seatLimit ?? existing.seatLimit,
 					},
 					ipAddress: context.requestMeta?.ipAddress,
 					userAgent: context.requestMeta?.userAgent,
