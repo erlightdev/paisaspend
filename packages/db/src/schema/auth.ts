@@ -1,7 +1,9 @@
 import { defineRelationsPart } from "drizzle-orm";
 import {
+	bigint,
 	boolean,
 	index,
+	integer,
 	pgTable,
 	text,
 	timestamp,
@@ -25,8 +27,11 @@ export const user = pgTable("user", {
 	lastName: text("last_name"),
 	gender: text("gender").$type<UserGender>(),
 	onboardingCompletedAt: timestamp("onboarding_completed_at"),
+	/** When the user accepted the Terms and Privacy Policy at sign-up. */
+	termsAcceptedAt: timestamp("terms_accepted_at"),
 	email: text("email").notNull().unique(),
 	emailVerified: boolean("email_verified").default(false).notNull(),
+	twoFactorEnabled: boolean("two_factor_enabled").default(false),
 	image: text("image"),
 	role: text("role").default("user").notNull(),
 	banned: boolean("banned").default(false).notNull(),
@@ -183,6 +188,34 @@ export const invitation = pgTable(
 	],
 );
 
+/** Authenticator-app secret and hashed backup codes (better-auth twoFactor plugin). */
+export const twoFactor = pgTable(
+	"two_factor",
+	{
+		id: text("id").primaryKey(),
+		secret: text("secret").notNull(),
+		backupCodes: text("backup_codes").notNull(),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		verified: boolean("verified").default(true),
+		failedVerificationCount: integer("failed_verification_count").default(0),
+		lockedUntil: timestamp("locked_until"),
+	},
+	(table) => [
+		index("two_factor_secret_idx").on(table.secret),
+		index("two_factor_user_id_idx").on(table.userId),
+	],
+);
+
+/** Request counters for auth rate limits, shared by every server instance. */
+export const rateLimit = pgTable("rate_limit", {
+	id: text("id").primaryKey(),
+	key: text("key").notNull().unique(),
+	count: integer("count").notNull(),
+	lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
+
 export const authRelations = defineRelationsPart(
 	{
 		user,
@@ -192,6 +225,8 @@ export const authRelations = defineRelationsPart(
 		organization,
 		member,
 		invitation,
+		twoFactor,
+		rateLimit,
 	},
 	(r) => ({
 		user: {
