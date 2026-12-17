@@ -39,6 +39,9 @@ const schema = z
 		path: ["newPassword"],
 	});
 
+// Settings-sized fields; the auth pages keep the larger default.
+const COMPACT_INPUT = "min-h-10 py-2 pr-12 text-sm";
+
 export function PasswordCard({
 	email,
 	hasPassword,
@@ -47,7 +50,7 @@ export function PasswordCard({
 	hasPassword: boolean;
 }) {
 	return (
-		<Card>
+		<Card size="sm">
 			<CardHeader>
 				<CardTitle className="flex items-center gap-2 text-base">
 					<KeyRound className="size-4" aria-hidden="true" />
@@ -147,7 +150,7 @@ function ChangePasswordForm() {
 				e.stopPropagation();
 				form.handleSubmit();
 			}}
-			className="grid max-w-md gap-1"
+			className="grid max-w-xl gap-x-3 gap-y-0.5 sm:grid-cols-2"
 		>
 			{/* Lets password managers match the change to the right account. */}
 			<input
@@ -159,16 +162,19 @@ function ChangePasswordForm() {
 			/>
 			<form.Field name="currentPassword">
 				{(field) => (
-					<AuthField
-						label="Current password"
-						name={field.name}
-						type="password"
-						autoComplete="current-password"
-						value={field.state.value}
-						onBlur={field.handleBlur}
-						onChange={(e) => field.handleChange(e.target.value)}
-						errors={field.state.meta.errors}
-					/>
+					<div className="sm:col-span-2 sm:max-w-[calc(50%-0.375rem)]">
+						<AuthField
+							label="Current password"
+							name={field.name}
+							type="password"
+							className={COMPACT_INPUT}
+							autoComplete="current-password"
+							value={field.state.value}
+							onBlur={field.handleBlur}
+							onChange={(e) => field.handleChange(e.target.value)}
+							errors={field.state.meta.errors}
+						/>
+					</div>
 				)}
 			</form.Field>
 			<form.Field name="newPassword">
@@ -178,6 +184,7 @@ function ChangePasswordForm() {
 							label="New password"
 							name={field.name}
 							type="password"
+							className={COMPACT_INPUT}
 							autoComplete="new-password"
 							placeholder="At least 8 characters"
 							value={field.state.value}
@@ -198,6 +205,7 @@ function ChangePasswordForm() {
 						label="Confirm new password"
 						name={field.name}
 						type="password"
+						className={COMPACT_INPUT}
 						autoComplete="new-password"
 						value={field.state.value}
 						onBlur={field.handleBlur}
@@ -206,36 +214,39 @@ function ChangePasswordForm() {
 					/>
 				)}
 			</form.Field>
-			<form.Field name="signOutOthers">
-				{(field) => (
-					<div className="flex items-center gap-2.5 pb-4">
-						<Checkbox
-							id="sign-out-others"
-							checked={field.state.value}
-							onCheckedChange={(checked) => field.handleChange(checked)}
-							className="size-5 rounded-[6px] [&_svg]:size-3.5"
-						/>
-						<label
-							htmlFor="sign-out-others"
-							className="text-muted-foreground cursor-pointer text-sm"
+			<div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+				<form.Field name="signOutOthers">
+					{(field) => (
+						<div className="flex items-center gap-2.5">
+							<Checkbox
+								id="sign-out-others"
+								checked={field.state.value}
+								onCheckedChange={(checked) => field.handleChange(checked)}
+								className="size-5 rounded-[6px] [&_svg]:size-3.5"
+							/>
+							<label
+								htmlFor="sign-out-others"
+								className="text-muted-foreground cursor-pointer text-sm"
+							>
+								Sign out of all other devices
+							</label>
+						</div>
+					)}
+				</form.Field>
+				<form.Subscribe selector={(s) => s.isSubmitting}>
+					{(isSubmitting) => (
+						<Button
+							type="submit"
+							variant="lime"
+							size="xs"
+							disabled={isSubmitting}
+							className="h-9 rounded-full px-4"
 						>
-							Sign out of all other devices
-						</label>
-					</div>
-				)}
-			</form.Field>
-			<form.Subscribe selector={(s) => s.isSubmitting}>
-				{(isSubmitting) => (
-					<Button
-						type="submit"
-						variant="gold"
-						disabled={isSubmitting}
-						className="justify-self-start"
-					>
-						{isSubmitting ? "Saving…" : "Change password"}
-					</Button>
-				)}
-			</form.Subscribe>
+							{isSubmitting ? "Saving…" : "Change password"}
+						</Button>
+					)}
+				</form.Subscribe>
+			</div>
 		</form>
 	);
 }
