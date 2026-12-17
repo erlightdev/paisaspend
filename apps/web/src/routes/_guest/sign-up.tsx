@@ -13,6 +13,7 @@ function SignUpPage() {
 		<AuthShell
 			title="Meet your piggy"
 			subtitle="Create an account and start counting every cent."
+			showLegalNote={false}
 			footer={
 				<>
 					Already have an account?{" "}

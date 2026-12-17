@@ -18,11 +18,18 @@ export function AuthShell({
 	subtitle,
 	children,
 	footer,
+	showSocialAuth = true,
+	headerActions,
+	showLegalNote = true,
 }: {
 	title: string;
-	subtitle: string;
+	subtitle: ReactNode;
 	children: ReactNode;
-	footer: ReactNode;
+	footer?: ReactNode;
+	showSocialAuth?: boolean;
+	headerActions?: ReactNode;
+	/** Hide the footnote when the form has its own consent checkbox. */
+	showLegalNote?: boolean;
 }) {
 	return (
 		<div className="bg-background grid min-h-svh p-3 lg:h-svh lg:grid-cols-2 lg:gap-3">
@@ -36,13 +43,15 @@ export function AuthShell({
 						<Logo />
 					</Link>
 					<div className="flex items-center gap-2">
-						<Link
-							to="/"
-							aria-label="Back to home"
-							className={buttonVariants({ variant: "outline", size: "icon" })}
-						>
-							<House className="size-4.5" />
-						</Link>
+						{headerActions ?? (
+							<Link
+								to="/"
+								aria-label="Back to home"
+								className={buttonVariants({ variant: "outline", size: "icon" })}
+							>
+								<House className="size-4.5" />
+							</Link>
+						)}
 						<ThemeToggle />
 					</div>
 				</div>
@@ -61,19 +70,34 @@ export function AuthShell({
 						{subtitle}
 					</p>
 					<div className="motion-safe:animate-enter mt-[clamp(16px,3.2vh,32px)] [animation-delay:180ms]">
-						<GoogleButton />
-						<AuthDivider />
+						{showSocialAuth ? (
+							<>
+								<GoogleButton />
+								<AuthDivider />
+							</>
+						) : null}
 						{children}
 					</div>
-					<div className="text-muted-foreground mt-[clamp(10px,2.2vh,24px)] text-center text-[15px]">
-						{footer}
-					</div>
+					{footer ? (
+						<div className="text-muted-foreground mt-[clamp(10px,2.2vh,24px)] text-center text-[15px]">
+							{footer}
+						</div>
+					) : null}
 				</div>
 
-				<p className="text-muted-foreground text-center text-[13px]">
-					By continuing, you agree to PaisaSpend's terms of service and privacy
-					policy.
-				</p>
+				{showLegalNote ? (
+					<p className="text-muted-foreground text-center text-[13px]">
+						By continuing, you agree to our{" "}
+						<Link to="/terms" className="underline underline-offset-4">
+							Terms
+						</Link>{" "}
+						and{" "}
+						<Link to="/privacy" className="underline underline-offset-4">
+							Privacy Policy
+						</Link>
+						.
+					</p>
+				) : null}
 			</section>
 
 			<AuthShowcase className="max-lg:hidden lg:order-first" />
@@ -86,7 +110,7 @@ export function AuthSwitchLink({
 	to,
 	children,
 }: {
-	to: "/login" | "/sign-up";
+	to: "/login" | "/sign-up" | "/forgot-password" | "/email-login";
 	children: ReactNode;
 }) {
 	return (

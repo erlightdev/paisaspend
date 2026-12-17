@@ -1,33 +1,37 @@
 {
-  "name": "server",
-  "type": "module",
-  "main": "src/index.ts",
-  "scripts": {
-    "build": "tsc -b ../../packages/api && tsdown",
-    "check-types": "tsc -b ../../packages/api && tsc --noEmit",
-    "compile": "bun build --compile --no-compile-autoload-dotenv --minify --sourcemap --bytecode ./src/index.ts --outfile server",
-    "dev": "bun run --hot src/index.ts",
-    "start": "bun run dist/index.mjs",
-    "env:generate": "varlock codegen",
-    "auth:generate": "varlock run -- bun x auth@latest generate --config src/services.ts --output ../../packages/db/src/schema/auth.ts --yes"
-  },
-  "dependencies": {
-    "@orpc/openapi": "catalog:",
-    "@orpc/server": "catalog:",
-    "@orpc/zod": "catalog:",
-    "@paisaspend/api": "workspace:*",
-    "@paisaspend/auth": "workspace:*",
-    "@paisaspend/db": "workspace:*",
-    "better-auth": "catalog:",
-    "hono": "^5.0.0",
-    "varlock": "catalog:",
-    "zod": "catalog:",
-    "evlog": "^2.39.0"
-  },
-  "devDependencies": {
-    "@paisaspend/config": "workspace:*",
-    "@types/bun": "catalog:",
-    "tsdown": "^0.23.7",
-    "typescript": "^6.0.3"
-  }
+	"name": "server",
+	"type": "module",
+	"main": "src/index.ts",
+	"scripts": {
+		"build": "tsc -b ../../packages/api && tsdown",
+		"check-types": "tsc -b ../../packages/api && tsc --noEmit",
+		"compile": "bun build --compile --no-compile-autoload-dotenv --minify --sourcemap --bytecode ./src/index.ts --outfile server",
+		"dev": "bun run --watch src/index.ts",
+		"start": "bun run dist/index.mjs",
+		"env:generate": "varlock codegen",
+		"auth:generate": "varlock run -- bun x auth@latest generate --config src/services.ts --output ../../packages/db/src/schema/auth.ts --yes"
+	},
+	"dependencies": {
+		"@orpc/openapi": "catalog:",
+		"@orpc/server": "catalog:",
+		"@orpc/zod": "catalog:",
+		"@paisaspend/api": "workspace:*",
+		"@paisaspend/auth": "workspace:*",
+		"@paisaspend/db": "workspace:*",
+		"better-auth": "catalog:",
+		"evlog": "^2.39.0",
+		"hono": "^5.0.0",
+		"nodemailer": "^10.6.7",
+		"varlock": "catalog:",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@orpc/client": "catalog:",
+		"@paisaspend/config": "workspace:*",
+		"@types/bun": "catalog:",
+		"@types/nodemailer": "^8.0.2",
+		"drizzle-orm": "catalog:",
+		"tsdown": "^0.23.7",
+		"typescript": "^6.0.3"
+	}
 }

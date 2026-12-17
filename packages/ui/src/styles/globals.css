@@ -2,7 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
-@plugin "tailwind-scrollbar" { nocompatible: true; preferredStrategy: "pseudoelements"; }
+@plugin "tailwind-scrollbar" {
+	nocompatible: true;
+	preferredStrategy: "pseudoelements";
+}
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
@@ -69,6 +72,7 @@
 	--destructive: #b4232f;
 	--success: var(--ps-lime-deep);
 	--border: rgb(42 20 32 / 0.12);
+	--border-strong: rgb(42 20 32 / 0.24);
 	--input: rgb(42 20 32 / 0.2);
 	--ring: var(--ps-ink);
 	--chart-1: var(--ps-lime);
@@ -120,6 +124,7 @@
 	--destructive: #ff6b7a;
 	--success: var(--ps-lime);
 	--border: rgb(255 255 255 / 0.14);
+	--border-strong: rgb(255 255 255 / 0.28);
 	--input: rgb(255 255 255 / 0.2);
 	--ring: var(--ps-cream);
 	--sidebar: #190b13;
@@ -168,6 +173,7 @@
 		--card-foreground: var(--ps-white);
 		--muted-foreground: rgb(255 255 255 / 0.74);
 		--border: rgb(255 255 255 / 0.14);
+		--border-strong: rgb(255 255 255 / 0.28);
 		--ring: var(--ps-gold);
 		color: var(--ps-white);
 	}
@@ -224,6 +230,7 @@
 	--color-ring: var(--ring);
 	--color-input: var(--input);
 	--color-border: var(--border);
+	--color-border-strong: var(--border-strong);
 	--color-destructive: var(--destructive);
 	--color-accent-foreground: var(--accent-foreground);
 	--color-accent: var(--accent);
@@ -367,6 +374,16 @@
 		@apply bg-background font-sans text-foreground antialiased;
 		overflow-x: clip;
 	}
+	/*
+	 * Chrome paints an autofilled value with its own small system font until
+	 * the user first interacts with the page, so the text visibly jumps size
+	 * on the first click. Styling the first line keeps it on the input's font.
+	 */
+	input:-webkit-autofill::first-line {
+		font-family: inherit;
+		font-size: inherit;
+		font-weight: inherit;
+	}
 	h1,
 	h2,
 	h3 {
@@ -389,6 +406,33 @@
 	):focus-visible {
 		outline: 3px solid var(--ring);
 		outline-offset: 3px;
+	}
+	:where(
+		button:not(:disabled),
+		[role="button"]:not([aria-disabled="true"]),
+		[role="menuitem"]:not([data-disabled]),
+		[role="menuitemradio"]:not([data-disabled]),
+		[role="menuitemcheckbox"]:not([data-disabled]),
+		[role="option"]:not(:disabled):not([aria-disabled="true"]),
+		[role="tab"]:not(:disabled),
+		[role="switch"]:not(:disabled),
+		[type="button"]:not(:disabled),
+		[type="submit"]:not(:disabled),
+		[type="reset"]:not(:disabled),
+		select:not(:disabled),
+		summary
+	) {
+		cursor: pointer;
+	}
+	:where(
+		button:disabled,
+		[role="button"][aria-disabled="true"],
+		[role="option"]:disabled,
+		[role="option"][aria-disabled="true"],
+		[role="menuitem"][data-disabled],
+		[role="tab"]:disabled
+	) {
+		cursor: not-allowed;
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		html {
