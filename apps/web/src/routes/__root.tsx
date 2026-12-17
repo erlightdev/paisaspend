@@ -100,7 +100,17 @@ function RootDocument() {
 		select: (matches) =>
 			matches.some((m) => m.routeId.startsWith("/_auth/app")),
 	});
-	const hideSiteHeader = isAuthShell || isAppShell;
+	// The 404 page is a full screen of its own.
+	const isNotFound = useMatches({
+		select: (matches) =>
+			matches.some(
+				(m) =>
+					m.status === "notFound" ||
+					// Set on the match that shows the 404 for an unknown URL.
+					(m as { _notFound?: boolean })._notFound === true,
+			),
+	});
+	const hideSiteHeader = isAuthShell || isAppShell || isNotFound;
 
 	useEffect(() => {
 		appStore.actions.hydrate();
