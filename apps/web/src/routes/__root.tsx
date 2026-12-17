@@ -87,12 +87,13 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 
 function RootDocument() {
 	const { appStore } = Route.useRouteContext();
-	// Signed-out pages, onboarding, and the /app sidebar shell bring their own layout chrome.
+	// Signed-out pages, onboarding, invite-link joins, and the /app sidebar shell bring their own layout chrome.
 	const isAuthShell = useMatches({
 		select: (matches) =>
 			matches.some(
 				(m) =>
 					m.routeId.startsWith("/_guest") ||
+					m.routeId === "/join/$token" ||
 					m.routeId === "/_auth/onboarding" ||
 					m.routeId.startsWith("/_auth/onboarding/"),
 			),
