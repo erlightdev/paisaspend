@@ -11,6 +11,8 @@ export interface AnimatedSidebarMenuSubButtonProps {
   children: ReactNode;
   /** Leading icon. Defaults to a small dot. */
   icon?: ReactNode;
+  /** Trailing content such as a count. */
+  badge?: ReactNode;
   /** Renders a link to this URL instead of a button. */
   href?: string;
   /** Marks the row as the current page. Default: false */
@@ -32,6 +34,7 @@ export interface AnimatedSidebarMenuSubButtonProps {
 export function AnimatedSidebarMenuSubButton({
   children,
   icon,
+  badge,
   href,
   isActive = false,
   disabled = false,
@@ -63,6 +66,11 @@ export function AnimatedSidebarMenuSubButton({
         {icon ?? <span className="size-1 rounded-full bg-current" />}
       </span>
       <span className="min-w-0 flex-1 truncate">{children}</span>
+      {badge ? (
+        <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+          {badge}
+        </span>
+      ) : null}
     </>
   );
 
