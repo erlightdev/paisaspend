@@ -82,7 +82,7 @@ export function legalHubHead(): Head {
 	return build({
 		title: "Legal",
 		description:
-			"PaisaSpend legal pages: Terms of Service, Privacy Policy, Cookie Policy, Acceptable Use, Security, DPA, Subprocessors and Refund Policy.",
+			"PaisaSpend legal pages: Terms of Service, Privacy, Cookie, Disclaimer, Acceptable Use, Security, DPA, Subprocessors and Refunds.",
 		path: "/legal",
 		jsonLd: [
 			{

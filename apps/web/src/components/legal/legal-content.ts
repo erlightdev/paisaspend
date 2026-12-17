@@ -51,7 +51,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
 				heading: "What PaisaSpend does",
 				paragraphs: [
 					"PaisaSpend is a spend tracker. It helps you record, categorise and understand your spending. It is a budgeting and information tool only.",
-					"PaisaSpend is not a bank, lender, broker or financial adviser. Nothing in the Service is financial, tax, investment or legal advice, and you remain responsible for your own financial decisions.",
+					"PaisaSpend is not a bank, lender, broker or financial adviser. Nothing in the Service is financial, tax, investment or legal advice, and you remain responsible for your own financial decisions. See our [Disclaimer](/legal/disclaimer).",
 				],
 			},
 			{
@@ -119,6 +119,53 @@ export const LEGAL_DOCS: LegalDoc[] = [
 				paragraphs: [
 					"These terms are governed by the laws that apply where PaisaSpend is established, and the courts there can hear disputes, unless the law of your country gives you rights that can’t be waived.",
 					"Questions about these terms? Email support@paisaspend.com.",
+				],
+			},
+		],
+	},
+	{
+		slug: "disclaimer",
+		title: "Disclaimer",
+		label: "Disclaimer",
+		summary: "What PaisaSpend is, and what it isn’t.",
+		description:
+			"PaisaSpend is a spend-tracking tool, not financial, tax or legal advice. Read what we do and don’t promise about accuracy, availability and third parties.",
+		sections: [
+			{
+				heading: "Not financial advice",
+				paragraphs: [
+					"PaisaSpend is a tool for recording and understanding your spending. It is not a bank, lender, broker, accountant or financial adviser. Nothing in the app, on this website or in our emails is financial, investment, tax or legal advice.",
+					"Insights, summaries, goals, streaks and categories are for information and motivation only. Make your own decisions, and speak to a qualified professional before acting on anything important.",
+				],
+			},
+			{
+				heading: "Accuracy of your data",
+				paragraphs: [
+					"The numbers you see depend on what you enter or sync, and on how transactions are categorised. Automatic categorisation can be wrong, and balances can be out of date or incomplete. Always check important figures against your bank or card statements, which are the official record.",
+				],
+			},
+			{
+				heading: "Availability",
+				paragraphs: [
+					"We work to keep PaisaSpend running, but it may be interrupted by maintenance, faults or things outside our control. We can’t promise it will always be available, secure from every threat, or free of errors.",
+				],
+			},
+			{
+				heading: "Third parties",
+				paragraphs: [
+					"Some features rely on other providers, such as email delivery and Google sign-in (see our [Subprocessors](/legal/subprocessors)). We aren’t responsible for their services, and links to other websites are provided for convenience, not endorsement.",
+				],
+			},
+			{
+				heading: "Limits of our responsibility",
+				paragraphs: [
+					"To the fullest extent the law allows, we aren’t liable for losses that come from relying on the Service or its content. This doesn’t limit any right you have that can’t be limited by law. The full terms are in our [Terms of Service](/legal/terms-of-service).",
+				],
+			},
+			{
+				heading: "Questions",
+				paragraphs: [
+					"If something here is unclear, email support@paisaspend.com.",
 				],
 			},
 		],
