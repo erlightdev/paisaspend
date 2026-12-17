@@ -1,3 +1,8 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Allow: /
+# Signed-in and account pages have no search value.
+Disallow: /app/
+Disallow: /onboarding
+
+Sitemap: https://paisaspend.com/sitemap.xml
