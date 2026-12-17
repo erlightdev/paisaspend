@@ -59,7 +59,7 @@ function VerifyEmailPage() {
 				onVerified={() => {
 					clearPendingVerificationEmail();
 					// The app layout sends new users on to onboarding.
-					navigate({ to: "/app/user", replace: true });
+					navigate({ to: "/app/user/dashboard", replace: true });
 				}}
 			/>
 			<div className="mt-4">

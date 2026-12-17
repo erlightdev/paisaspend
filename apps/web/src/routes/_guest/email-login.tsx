@@ -15,7 +15,7 @@ import { useSubmitState } from "@/components/auth/use-submit-state";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
 
-const AFTER_LOGIN = "/app/user";
+const AFTER_LOGIN = "/app/user/dashboard";
 
 /**
  * Passwordless log-in for existing accounts: a 6-digit code (default) or a

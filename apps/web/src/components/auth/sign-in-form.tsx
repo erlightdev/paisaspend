@@ -40,7 +40,7 @@ export function SignInForm() {
 							return;
 						}
 						submit.succeed();
-						navigate({ to: "/app/user" });
+						navigate({ to: "/app/user/dashboard" });
 					},
 					onError: (error) => {
 						submit.fail();

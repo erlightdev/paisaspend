@@ -10,7 +10,7 @@ import { CodeForm } from "@/components/auth/code-form";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
 
-const AFTER_LOGIN = "/app/user";
+const AFTER_LOGIN = "/app/user/dashboard";
 
 /**
  * Second step of a password log-in for accounts with two-factor turned on.

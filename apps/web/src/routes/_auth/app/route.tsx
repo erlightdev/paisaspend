@@ -12,9 +12,6 @@ import {
 	AnimatedSidebarMenu,
 	AnimatedSidebarMenuButton,
 	AnimatedSidebarMenuItem,
-	AnimatedSidebarMenuSub,
-	AnimatedSidebarMenuSubButton,
-	AnimatedSidebarMenuSubItem,
 	AnimatedSidebarProvider,
 	AnimatedSidebarRail,
 	AnimatedSidebarTrigger,
@@ -43,6 +40,7 @@ import {
 	TooltipProvider,
 } from "@paisaspend/ui/components/motion/tooltip";
 import { Skeleton } from "@paisaspend/ui/components/skeleton";
+import { cn } from "@paisaspend/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	createFileRoute,
@@ -55,6 +53,7 @@ import {
 import {
 	Building2,
 	ChevronsUpDown,
+	FolderKanban,
 	Headphones,
 	Home,
 	KeyRound,
@@ -62,16 +61,25 @@ import {
 	LogOut,
 	PanelLeft,
 	Plus,
-	ShieldCheck,
+	Settings,
 	X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import {
+	FOOTER_ITEMS,
+	findFinanceNavItem,
+} from "@/components/finance/finance-nav-items";
+import { FinanceSidebarNav } from "@/components/finance/finance-sidebar-nav";
 import Logo from "@/components/logo";
 import { ConfirmDialog } from "@/components/rbac/confirm-dialog";
 import { StatusBadge } from "@/components/rbac/status-badge";
 import { getAdminRoutes, slugify } from "@/components/rbac/types";
+import {
+	getSettingsSections,
+	isSettingsPath,
+} from "@/components/settings/settings-nav-items";
 import ThemeToggle from "@/components/theme-toggle";
 import { ensureSessionRbacContext } from "@/lib/rbac-guard";
 import { useSignOut } from "@/lib/use-sign-out";
@@ -92,6 +100,12 @@ export const Route = createFileRoute("/_auth/app")({
 	component: AppWorkspaceLayout,
 });
 
+/** "organization_owner" -> "Organization owner" */
+function formatRoleLabel(slug: string): string {
+	const words = slug.replace(/_/g, " ");
+	return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 function getInitials(name: string): string {
 	return name
 		.trim()
@@ -108,25 +122,20 @@ function AppWorkspaceLayout() {
 	const appStore = useAppStore();
 	const signOut = useSignOut("/");
 	const sidebarOpen = useAppSelector((s) => s.sidebarOpen);
-	const adminOpen = useAppSelector((s) => s.adminMenuOpen);
 	const rbacQuery = useQuery(orpc.rbac.context.queryOptions());
 
-	const isAdminRoute = pathname.startsWith("/app/admin");
-	const isUserRoute = pathname.startsWith("/app/user");
-	const isAccountRoute = pathname.startsWith("/app/account");
+	const inSettings = isSettingsPath(pathname);
 
+	const [brandHovered, setBrandHovered] = useState(false);
 	const [createOrgOpen, setCreateOrgOpen] = useState(false);
 	const [orgName, setOrgName] = useState("");
 	const [orgSlug, setOrgSlug] = useState("");
 
 	useEffect(() => {
-		if (isAdminRoute) {
-			appStore.actions.setAdminMenuOpen(true);
-		}
 		if (pathname.startsWith("/app/")) {
 			appStore.actions.setLastAppPath(pathname);
 		}
-	}, [appStore, isAdminRoute, pathname]);
+	}, [appStore, pathname]);
 
 	const switchOrgMutation = useMutation(
 		orpc.organization.switchActive.mutationOptions({
@@ -165,9 +174,14 @@ function AppWorkspaceLayout() {
 	const activeOrg = rbac?.activeOrganization;
 	const activeSupport = rbac?.activeSupportSession;
 	const adminRoutes = getAdminRoutes(rbac);
-	const activeAdminRoute =
-		adminRoutes.find((r) => r.to === pathname) ?? adminRoutes[0];
+	const projectsRoute = adminRoutes.find((r) => r.id === "projects");
+	const activeSettingsItem = inSettings
+		? getSettingsSections(rbac)
+				.flatMap((section) => section.items)
+				.find((item) => item.to === pathname.replace(/\/+$/, ""))
+		: undefined;
 	const pendingCount = rbac?.pendingInvitations.length ?? 0;
+	const activeFinanceItem = findFinanceNavItem(pathname);
 
 	useEffect(() => {
 		if (rbac && !rbac.user.onboardingCompletedAt) {
@@ -199,21 +213,55 @@ function AppWorkspaceLayout() {
 					panelClassName="bg-transparent"
 				>
 					<AnimatedSidebarHeader className="gap-2 p-2.5 pb-1">
-						<div className="flex min-h-10 items-center gap-2 overflow-hidden px-1">
+						{/* biome-ignore lint/a11y/noStaticElementInteractions: hover only reveals the collapsed toggle; every control inside stays reachable and operable on its own. */}
+						<div
+							className="relative flex min-h-10 items-center gap-2 overflow-hidden px-1 group-data-[state=collapsed]/sidebar:justify-center"
+							onMouseEnter={() => setBrandHovered(true)}
+							onMouseLeave={() => setBrandHovered(false)}
+						>
 							<Link
-								to="/"
-								aria-label="PaisaSpend home"
-								className="hover:bg-muted/60 focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-1.5 py-1 transition-colors outline-none group-data-[state=collapsed]/sidebar:justify-center group-data-[state=collapsed]/sidebar:px-0 focus-visible:ring-2"
+								to="/app/user/dashboard"
+								aria-label="PaisaSpend dashboard"
+								onFocus={() => setBrandHovered(false)}
+								className="hover:bg-muted/60 focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-1.5 py-1 transition-colors outline-none group-data-[state=collapsed]/sidebar:flex-none group-data-[state=collapsed]/sidebar:px-0 focus-visible:ring-2"
 							>
-								<Logo className="h-6.5 group-data-[state=collapsed]/sidebar:hidden" />
+								{/* Wrapped: the dark-mode wordmark's own dark:block would beat a hidden class on it. */}
+								<span className="contents group-data-[state=collapsed]/sidebar:hidden">
+									<Logo className="h-6.5" />
+								</span>
 								<img
 									src="/brand/paisaspend-icon.svg"
 									alt="PaisaSpend"
 									width={32}
 									height={32}
-									className="hidden size-8 shrink-0 rounded-lg group-data-[state=collapsed]/sidebar:block"
+									className={cn(
+										"hidden size-8 shrink-0 rounded-lg transition-opacity group-data-[state=collapsed]/sidebar:block",
+										brandHovered &&
+											"group-data-[state=collapsed]/sidebar:opacity-0",
+									)}
 								/>
 							</Link>
+							{/* Collapsed rail: the toggle hides behind the icon until the
+							    row is hovered, so the rail stays as narrow as the icon. */}
+							<Tooltip
+								content="Toggle sidebar (⌘B)"
+								side="bottom"
+								align="end"
+								arrow
+							>
+								<AnimatedSidebarTrigger
+									onFocus={() => setBrandHovered(true)}
+									onBlur={() => setBrandHovered(false)}
+									className={cn(
+										"text-muted-foreground hover:bg-muted hover:text-foreground hidden size-8 shrink-0 md:flex",
+										"group-data-[state=collapsed]/sidebar:absolute group-data-[state=collapsed]/sidebar:inset-0 group-data-[state=collapsed]/sidebar:m-auto group-data-[state=collapsed]/sidebar:transition-opacity",
+										!brandHovered &&
+											"group-data-[state=collapsed]/sidebar:pointer-events-none group-data-[state=collapsed]/sidebar:opacity-0",
+									)}
+								>
+									<PanelLeft aria-hidden="true" className="size-4" />
+								</AnimatedSidebarTrigger>
+							</Tooltip>
 							<AnimatedSidebarClose className="text-muted-foreground hover:bg-muted shrink-0 md:hidden">
 								<X aria-hidden="true" className="size-4" />
 							</AnimatedSidebarClose>
@@ -239,8 +287,9 @@ function AppWorkspaceLayout() {
 												</span>
 												<span className="text-muted-foreground block truncate text-xs">
 													{activeOrg
-														? (activeOrg.roleSlugs[0]?.replace(/_/g, " ") ??
-															"member")
+														? activeOrg.roleSlugs[0]
+															? formatRoleLabel(activeOrg.roleSlugs[0])
+															: "Member"
 														: "Create or join"}
 												</span>
 											</span>
@@ -285,7 +334,9 @@ function AppWorkspaceLayout() {
 															<div className="text-muted-foreground truncate text-xs">
 																{org.isSupportSession
 																	? "Support (read-only)"
-																	: org.roleSlugs.join(", ") || "member"}
+																	: org.roleSlugs
+																			.map(formatRoleLabel)
+																			.join(", ") || "Member"}
 															</div>
 														</div>
 													</DropdownMenuRadioItem>
@@ -306,78 +357,28 @@ function AppWorkspaceLayout() {
 						</div>
 					</AnimatedSidebarHeader>
 
-					<AnimatedSidebarContent className="gap-3 px-2 pt-2">
-						<AnimatedSidebarGroup>
-							<AnimatedSidebarGroupLabel className="text-xs font-medium tracking-normal normal-case">
-								Workspace
-							</AnimatedSidebarGroupLabel>
-							<AnimatedSidebarGroupContent>
-								<AnimatedSidebarMenu>
-									<AnimatedSidebarMenuItem>
-										<AnimatedSidebarMenuButton
-											icon={<LayoutDashboard className="size-4" />}
-											isActive={isUserRoute}
-											badge={
-												pendingCount > 0 ? (
-													<span className="tabular-nums">{pendingCount}</span>
-												) : undefined
-											}
-											onSelect={() => navigate({ to: "/app/user" })}
-										>
-											User View
-										</AnimatedSidebarMenuButton>
-									</AnimatedSidebarMenuItem>
-									<AnimatedSidebarMenuItem>
-										<AnimatedSidebarMenuButton
-											icon={<KeyRound className="size-4" />}
-											isActive={isAccountRoute}
-											onSelect={() => navigate({ to: "/app/account" })}
-										>
-											Account security
-										</AnimatedSidebarMenuButton>
-									</AnimatedSidebarMenuItem>
-								</AnimatedSidebarMenu>
-							</AnimatedSidebarGroupContent>
-						</AnimatedSidebarGroup>
+					{/* Rail: no scrollbar, so icons sit centred and line up with the footer. */}
+					<AnimatedSidebarContent className="gap-3 px-2 pt-2 group-data-[state=collapsed]/sidebar:[scrollbar-width:none] group-data-[state=collapsed]/sidebar:gap-1 group-data-[state=collapsed]/sidebar:[&::-webkit-scrollbar]:hidden">
+						<FinanceSidebarNav
+							pathname={pathname}
+							dashboardBadge={pendingCount}
+						/>
 
-						{rbac?.canAccessAdmin && (
+						{projectsRoute && (
 							<AnimatedSidebarGroup className="pt-0">
-								<AnimatedSidebarGroupLabel className="text-xs font-medium tracking-normal normal-case">
+								<AnimatedSidebarGroupLabel className="text-xs font-medium tracking-normal normal-case group-data-[state=collapsed]/sidebar:mb-0 group-data-[state=collapsed]/sidebar:h-0">
 									Administration
 								</AnimatedSidebarGroupLabel>
 								<AnimatedSidebarGroupContent>
 									<AnimatedSidebarMenu>
 										<AnimatedSidebarMenuItem>
 											<AnimatedSidebarMenuButton
-												icon={<ShieldCheck className="size-4" />}
-												isActive={isAdminRoute && !adminOpen}
-												ariaExpanded={adminOpen}
-												onSelect={() => {
-													appStore.actions.setAdminMenuOpen(!adminOpen);
-													if (!isAdminRoute) {
-														navigate({ to: "/app/admin" });
-													}
-												}}
+												icon={<FolderKanban className="size-4" />}
+												isActive={pathname === projectsRoute.to}
+												onSelect={() => navigate({ to: projectsRoute.to })}
 											>
-												Admin View
+												{projectsRoute.label}
 											</AnimatedSidebarMenuButton>
-
-											<AnimatedSidebarMenuSub open={adminOpen}>
-												{adminRoutes.map((item) => {
-													const Icon = item.icon;
-													return (
-														<AnimatedSidebarMenuSubItem key={item.id}>
-															<AnimatedSidebarMenuSubButton
-																icon={<Icon className="size-3.5" />}
-																isActive={pathname === item.to}
-																onSelect={() => navigate({ to: item.to })}
-															>
-																{item.label}
-															</AnimatedSidebarMenuSubButton>
-														</AnimatedSidebarMenuSubItem>
-													);
-												})}
-											</AnimatedSidebarMenuSub>
 										</AnimatedSidebarMenuItem>
 									</AnimatedSidebarMenu>
 								</AnimatedSidebarGroupContent>
@@ -385,7 +386,28 @@ function AppWorkspaceLayout() {
 						)}
 					</AnimatedSidebarContent>
 
-					<AnimatedSidebarFooter className="border-none p-2.5 pt-3">
+					<AnimatedSidebarFooter className="gap-1 border-none px-3 pt-3 pb-2.5">
+						<AnimatedSidebarMenu>
+							{FOOTER_ITEMS.map((item) => {
+								const Icon = item.icon;
+								return (
+									<AnimatedSidebarMenuItem key={item.id}>
+										<AnimatedSidebarMenuButton
+											icon={<Icon className="size-4" />}
+											isActive={
+												item.id === "user-settings"
+													? inSettings
+													: pathname === item.to
+											}
+											onSelect={() => navigate({ to: item.to })}
+										>
+											{item.label}
+										</AnimatedSidebarMenuButton>
+									</AnimatedSidebarMenuItem>
+								);
+							})}
+						</AnimatedSidebarMenu>
+
 						{rbacQuery.isLoading ? (
 							<div className="flex min-h-11 items-center gap-2.5 p-1">
 								<Skeleton className="size-8 shrink-0 rounded-full" />
@@ -451,25 +473,23 @@ function AppWorkspaceLayout() {
 										Home
 									</DropdownMenuItem>
 									<DropdownMenuItem
-										onSelect={() => navigate({ to: "/app/user" })}
+										onSelect={() => navigate({ to: "/app/user/dashboard" })}
 									>
 										<LayoutDashboard aria-hidden="true" />
-										User View
+										Dashboard
 									</DropdownMenuItem>
 									<DropdownMenuItem
-										onSelect={() => navigate({ to: "/app/account" })}
+										onSelect={() => navigate({ to: "/app/settings/security" })}
 									>
 										<KeyRound aria-hidden="true" />
-										Account security
+										Security
 									</DropdownMenuItem>
-									{rbac.canAccessAdmin && (
-										<DropdownMenuItem
-											onSelect={() => navigate({ to: "/app/admin" })}
-										>
-											<ShieldCheck aria-hidden="true" />
-											Admin View
-										</DropdownMenuItem>
-									)}
+									<DropdownMenuItem
+										onSelect={() => navigate({ to: "/app/settings/profile" })}
+									>
+										<Settings aria-hidden="true" />
+										Settings
+									</DropdownMenuItem>
 									<DropdownMenuSeparator />
 									<DropdownMenuItem
 										tone="destructive"
@@ -491,48 +511,39 @@ function AppWorkspaceLayout() {
 				<AnimatedSidebarInset className="border-border bg-card rounded-card shadow-soft m-2 min-h-[calc(100svh-1rem)] min-w-0 flex-1 overflow-x-clip border sm:m-3 md:peer-data-[variant=inset]:m-3 md:peer-data-[variant=inset]:ml-1.5 md:peer-data-[variant=inset]:min-h-[calc(100svh-1.5rem)]">
 					<header className="border-border/75 flex h-14 shrink-0 items-center justify-between gap-3 border-b px-4 sm:px-6">
 						<div className="flex min-w-0 items-center gap-2.5">
-							<Tooltip
-								content="Toggle sidebar (⌘B)"
-								side="bottom"
-								align="start"
-								arrow
-							>
-								<AnimatedSidebarTrigger className="text-muted-foreground hover:bg-muted hover:text-foreground size-8">
-									<PanelLeft aria-hidden="true" className="size-4" />
-								</AnimatedSidebarTrigger>
-							</Tooltip>
-							<div className="bg-border h-4 w-px shrink-0" aria-hidden="true" />
+							<AnimatedSidebarTrigger className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 shrink-0 md:hidden">
+								<PanelLeft aria-hidden="true" className="size-4" />
+							</AnimatedSidebarTrigger>
 							<Breadcrumb className="font-heading text-xs font-bold">
 								<BreadcrumbList>
-									{isAdminRoute ? (
-										<BreadcrumbItem key="admin-link">
-											{pathname === "/app/admin" ? (
-												<BreadcrumbPage>Admin</BreadcrumbPage>
-											) : (
-												<BreadcrumbLink
-													render={(props) => (
-														<Link to="/app/admin" {...props} />
-													)}
-												>
-													Admin
-												</BreadcrumbLink>
-											)}
+									{inSettings ? (
+										<BreadcrumbItem key="settings">
+											<BreadcrumbLink
+												render={(props) => (
+													<Link to="/app/settings/profile" {...props} />
+												)}
+											>
+												Settings
+											</BreadcrumbLink>
 										</BreadcrumbItem>
 									) : (
 										<BreadcrumbItem key="workspace">
 											<BreadcrumbPage>Workspace</BreadcrumbPage>
 										</BreadcrumbItem>
 									)}
-									{isAdminRoute &&
-										pathname !== "/app/admin" &&
-										activeAdminRoute && (
-											<BreadcrumbItem key={activeAdminRoute.to}>
+									{(() => {
+										const label = inSettings
+											? activeSettingsItem?.label
+											: pathname === projectsRoute?.to
+												? projectsRoute.label
+												: activeFinanceItem?.label;
+										return label ? (
+											<BreadcrumbItem key={`crumb-${label}`}>
 												<BreadcrumbSeparator />
-												<BreadcrumbPage>
-													{activeAdminRoute.label}
-												</BreadcrumbPage>
+												<BreadcrumbPage>{label}</BreadcrumbPage>
 											</BreadcrumbItem>
-										)}
+										) : null;
+									})()}
 								</BreadcrumbList>
 							</Breadcrumb>
 
@@ -586,7 +597,13 @@ function AppWorkspaceLayout() {
 						</div>
 					</header>
 
-					<div className="mx-auto w-full max-w-[1120px] min-w-0 flex-1 px-4 py-6 sm:px-7 sm:py-7">
+					<div
+						className={cn(
+							"mx-auto w-full max-w-[1120px] min-w-0 flex-1 px-4 py-6 sm:px-7 sm:py-7",
+							// Settings carries its own menu column, so it gets the extra width.
+							inSettings && "mx-0 max-w-[1360px]",
+						)}
+					>
 						<Outlet />
 					</div>
 				</AnimatedSidebarInset>

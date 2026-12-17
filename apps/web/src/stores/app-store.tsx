@@ -48,7 +48,7 @@ function createInitialState(): AppUiState {
 		rolesScope: "organization",
 		membersSubTab: "members",
 		platformTab: "orgs",
-		lastAppPath: "/app/user",
+		lastAppPath: "/app/user/dashboard",
 	};
 }
 
