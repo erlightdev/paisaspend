@@ -123,7 +123,8 @@ export function SignUpForm() {
 								>
 									I agree to the{" "}
 									<Link
-										to="/terms"
+										to="/legal/$slug"
+										params={{ slug: "terms-of-service" }}
 										target="_blank"
 										className="text-foreground font-semibold underline underline-offset-4"
 									>
@@ -131,7 +132,8 @@ export function SignUpForm() {
 									</Link>{" "}
 									and{" "}
 									<Link
-										to="/privacy"
+										to="/legal/$slug"
+										params={{ slug: "privacy-policy" }}
 										target="_blank"
 										className="text-foreground font-semibold underline underline-offset-4"
 									>

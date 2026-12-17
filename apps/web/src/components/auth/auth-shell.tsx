@@ -88,11 +88,19 @@ export function AuthShell({
 				{showLegalNote ? (
 					<p className="text-muted-foreground text-center text-[13px]">
 						By continuing, you agree to our{" "}
-						<Link to="/terms" className="underline underline-offset-4">
+						<Link
+							to="/legal/$slug"
+							params={{ slug: "terms-of-service" }}
+							className="underline underline-offset-4"
+						>
 							Terms
 						</Link>{" "}
 						and{" "}
-						<Link to="/privacy" className="underline underline-offset-4">
+						<Link
+							to="/legal/$slug"
+							params={{ slug: "privacy-policy" }}
+							className="underline underline-offset-4"
+						>
 							Privacy Policy
 						</Link>
 						.
