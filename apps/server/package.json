@@ -19,15 +19,17 @@
 		"@paisaspend/auth": "workspace:*",
 		"@paisaspend/db": "workspace:*",
 		"better-auth": "catalog:",
+		"evlog": "^2.39.0",
 		"hono": "^5.0.0",
+		"nodemailer": "^10.6.7",
 		"varlock": "catalog:",
-		"zod": "catalog:",
-		"evlog": "^2.39.0"
+		"zod": "catalog:"
 	},
 	"devDependencies": {
 		"@orpc/client": "catalog:",
 		"@paisaspend/config": "workspace:*",
 		"@types/bun": "catalog:",
+		"@types/nodemailer": "^8.0.2",
 		"drizzle-orm": "catalog:",
 		"tsdown": "^0.23.7",
 		"typescript": "^6.0.3"

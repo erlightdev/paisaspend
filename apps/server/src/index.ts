@@ -1,6 +1,6 @@
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
-import { onError } from "@orpc/server";
+import { ORPCError, onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4";
 import { appRouter } from "@paisaspend/api/routers/index";
@@ -51,25 +51,29 @@ app.use(
 
 app.on(["POST", "GET"], "/api/auth/*", async (c) => auth.handler(c.req.raw));
 
+/**
+ * Expected client errors (401, 403, 404, validation) are already recorded by
+ * the request logger with their status; printing a stack for each one buries
+ * real failures. Only log server-side faults.
+ */
+function logUnexpectedError(error: unknown) {
+	if (error instanceof ORPCError && error.status < 500) {
+		return;
+	}
+	console.error(error);
+}
+
 export const apiHandler = new OpenAPIHandler(appRouter, {
 	plugins: [
 		new OpenAPIReferencePlugin({
 			schemaConverters: [new ZodToJsonSchemaConverter()],
 		}),
 	],
-	interceptors: [
-		onError((error) => {
-			console.error(error);
-		}),
-	],
+	interceptors: [onError(logUnexpectedError)],
 });
 
 export const rpcHandler = new RPCHandler(appRouter, {
-	interceptors: [
-		onError((error) => {
-			console.error(error);
-		}),
-	],
+	interceptors: [onError(logUnexpectedError)],
 });
 
 app.use("/*", async (c, next) => {

@@ -5,7 +5,13 @@ import { RPCLink } from "@orpc/client/fetch";
 import { ensureRbacSeeded } from "@paisaspend/api/rbac/bootstrap";
 import { SYSTEM_ROLE_IDS } from "@paisaspend/api/rbac/catalog";
 import type { AppRouterClient } from "@paisaspend/api/routers/index";
-import { invitation, organization, user } from "@paisaspend/db/schema/auth";
+import { createAuth } from "@paisaspend/auth";
+import {
+	invitation,
+	organization,
+	user,
+	verification,
+} from "@paisaspend/db/schema/auth";
 import { auditLogs, memberRoleAssignments } from "@paisaspend/db/schema/rbac";
 import { and, desc, eq, inArray } from "drizzle-orm";
 
@@ -42,22 +48,35 @@ function makeClient(cookie: string): AppRouterClient {
 	return createORPCClient(link);
 }
 
+const AUTH_URL = `${ENV.BETTER_AUTH_URL.replace(/\/$/, "")}/api/auth`;
+
+async function authRequest(path: string, body: unknown): Promise<Response> {
+	return app.request(
+		new Request(`${AUTH_URL}${path}`, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Origin: ENV.CORS_ORIGIN,
+			},
+			body: JSON.stringify(body),
+		}),
+	);
+}
+
+const TEST_PASSWORD = "TestPassword#1234";
+
+/**
+ * Signs up, marks the email verified (standing in for entering the emailed
+ * code), then logs in with the password to get a session cookie.
+ */
 async function signUpUser(name: string, slug: string): Promise<UserHandle> {
 	const email = `${slug}@${TEST_DOMAIN}`;
-	const password = "TestPassword#1234";
-	const res = await app.request(
-		new Request(
-			`${ENV.BETTER_AUTH_URL.replace(/\/$/, "")}/api/auth/sign-up/email`,
-			{
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-					Origin: ENV.CORS_ORIGIN,
-				},
-				body: JSON.stringify({ name, email, password }),
-			},
-		),
-	);
+	const res = await authRequest("/sign-up/email", {
+		name,
+		email,
+		password: TEST_PASSWORD,
+		acceptTerms: true,
+	});
 
 	if (!res.ok) {
 		throw new Error(
@@ -65,12 +84,29 @@ async function signUpUser(name: string, slug: string): Promise<UserHandle> {
 		);
 	}
 
-	const setCookies = res.headers.getSetCookie();
-	const cookie = setCookies.map((c) => c.split(";")[0]).join("; ");
 	const body = (await res.json()) as {
 		user: { id: string; email: string; name: string };
 	};
 	createdUserIds.push(body.user.id);
+
+	await db
+		.update(user)
+		.set({ emailVerified: true })
+		.where(eq(user.id, body.user.id));
+
+	const signIn = await authRequest("/sign-in/email", {
+		email,
+		password: TEST_PASSWORD,
+	});
+	if (!signIn.ok) {
+		throw new Error(
+			`Failed to sign in ${email}: ${signIn.status} ${await signIn.text()}`,
+		);
+	}
+	const cookie = signIn.headers
+		.getSetCookie()
+		.map((c) => c.split(";")[0])
+		.join("; ");
 
 	return {
 		id: body.user.id,
@@ -557,12 +593,10 @@ describe("Multi-Tenant RBAC & Organization Management Integration", () => {
 		});
 		expect(details.supportSessionId).toBe(ss.id);
 
-		const orgAudit = await platformSupport.rpc.organization.listAuditLogs({
-			organizationId: orgAId,
-		});
-		expect(
-			orgAudit.some((l) => l.action === "platform.support_session.started"),
-		).toBe(true);
+		const sessions = await platformSupport.rpc.platform.listSupportSessions();
+		expect(sessions.some((s) => s.id === ss.id && s.status === "active")).toBe(
+			true,
+		);
 
 		// Mutating operations are blocked in support sessions even if endpoint checks permissions
 		await expectError(
@@ -891,5 +925,478 @@ describe("Multi-Tenant RBAC & Organization Management Integration", () => {
 		expect(remainingUsers.some((u) => u.id === createdUser?.id)).toBe(false);
 		const remainingOrgs = await platformOwner.rpc.platform.listOrganizations();
 		expect(remainingOrgs.some((o) => o.id === createdOrg.id)).toBe(false);
+	});
+});
+
+describe("Email sign-up rules", () => {
+	const flowUserIds: string[] = [];
+
+	afterAll(async () => {
+		if (flowUserIds.length > 0) {
+			await db.delete(user).where(inArray(user.id, flowUserIds));
+		}
+	});
+
+	test("rejects sign-up without accepting the Terms", async () => {
+		const res = await authRequest("/sign-up/email", {
+			name: "",
+			email: `no-terms@${TEST_DOMAIN}`,
+			password: TEST_PASSWORD,
+		});
+		expect(res.status).toBe(400);
+		expect(((await res.json()) as { code: string }).code).toBe(
+			"TERMS_NOT_ACCEPTED",
+		);
+	});
+
+	test("records Terms acceptance and blocks log-in until the email is verified", async () => {
+		const email = `verify-me@${TEST_DOMAIN}`;
+		const res = await authRequest("/sign-up/email", {
+			name: "",
+			email,
+			password: TEST_PASSWORD,
+			acceptTerms: true,
+		});
+		expect(res.ok).toBe(true);
+		// No session until the email is confirmed.
+		expect(res.headers.getSetCookie()).toHaveLength(0);
+		const body = (await res.json()) as { user: { id: string } };
+		flowUserIds.push(body.user.id);
+
+		const [stored] = await db
+			.select({
+				termsAcceptedAt: user.termsAcceptedAt,
+				emailVerified: user.emailVerified,
+			})
+			.from(user)
+			.where(eq(user.id, body.user.id));
+		expect(stored?.termsAcceptedAt).toBeInstanceOf(Date);
+		expect(stored?.emailVerified).toBe(false);
+
+		const signIn = await authRequest("/sign-in/email", {
+			email,
+			password: TEST_PASSWORD,
+		});
+		expect(signIn.status).toBe(403);
+		expect(((await signIn.json()) as { code: string }).code).toBe(
+			"EMAIL_NOT_VERIFIED",
+		);
+	});
+
+	test("rejects sign-up when an account with the email already exists", async () => {
+		const res = await authRequest("/sign-up/email", {
+			name: "",
+			email: `Verify-Me@${TEST_DOMAIN}`,
+			password: "AnotherPassword#99",
+			acceptTerms: true,
+		});
+		expect(res.status).toBe(422);
+		expect(res.headers.getSetCookie()).toHaveLength(0);
+		expect(((await res.json()) as { code: string }).code).toBe(
+			"USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+		);
+	});
+});
+
+describe("Account security", () => {
+	const ownedUserIds: string[] = [];
+	const ownedOrgIds: string[] = [];
+
+	afterAll(async () => {
+		if (ownedOrgIds.length > 0) {
+			await db
+				.delete(organization)
+				.where(inArray(organization.id, ownedOrgIds));
+		}
+		if (ownedUserIds.length > 0) {
+			await db.delete(user).where(inArray(user.id, ownedUserIds));
+		}
+	});
+
+	async function deleteRequest(cookie: string, body: unknown) {
+		return app.request(
+			new Request(`${AUTH_URL}/delete-user`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Origin: ENV.CORS_ORIGIN,
+					Cookie: cookie,
+				},
+				body: JSON.stringify(body),
+			}),
+		);
+	}
+
+	test("overview reports a password and no deletion blockers for a new user", async () => {
+		const u = await signUpUser("Security Plain", "security-plain");
+		ownedUserIds.push(u.id);
+		const overview = await u.rpc.account.overview();
+		expect(overview.email).toBe(u.email);
+		expect(overview.hasPassword).toBe(true);
+		expect(overview.providers).toContain("credential");
+		expect(overview.deletionBlockers).toEqual({
+			soleOwnedOrganizations: [],
+			isLastPlatformOwner: false,
+		});
+	});
+
+	test("deleting requires the password, rejects a wrong one, and emails a confirmation", async () => {
+		const u = await signUpUser("Security Delete", "security-delete");
+		ownedUserIds.push(u.id);
+
+		const missing = await deleteRequest(u.cookie, {});
+		expect(missing.status).toBe(400);
+		expect(((await missing.json()) as { code: string }).code).toBe(
+			"PASSWORD_REQUIRED",
+		);
+
+		const wrong = await deleteRequest(u.cookie, { password: "nope-nope-nope" });
+		expect(wrong.status).toBe(400);
+
+		const ok = await deleteRequest(u.cookie, { password: TEST_PASSWORD });
+		expect(ok.status).toBe(200);
+		expect(((await ok.json()) as { message: string }).message).toBe(
+			"Verification email sent",
+		);
+		// Nothing is deleted until the emailed link is opened.
+		const [stillThere] = await db
+			.select({ id: user.id })
+			.from(user)
+			.where(eq(user.id, u.id));
+		expect(stillThere?.id).toBe(u.id);
+
+		const [verif] = await db
+			.select({ identifier: verification.identifier })
+			.from(verification)
+			.where(eq(verification.value, u.id))
+			.limit(1);
+		expect(verif?.identifier).toStartWith("delete-account-");
+		const token = (verif?.identifier ?? "").slice("delete-account-".length);
+		const callbackURL = `${ENV.CORS_ORIGIN.replace(/\/$/, "")}/login?deleted=1`;
+		const callbackReqUrl = `${AUTH_URL}/delete-user/callback?token=${encodeURIComponent(token)}&callbackURL=${encodeURIComponent(callbackURL)}`;
+
+		// Opening the link without a session redirects to /login with delete_login_required.
+		const withoutSession = await app.request(new Request(callbackReqUrl));
+		expect(withoutSession.status).toBe(302);
+		expect(withoutSession.headers.get("location")).toBe(
+			`${ENV.CORS_ORIGIN.replace(/\/$/, "")}/login?error=delete_login_required`,
+		);
+
+		// Opening the link with the owner's session deletes the account and redirects.
+		const firstClick = await app.request(
+			new Request(callbackReqUrl, { headers: { Cookie: u.cookie } }),
+		);
+		expect(firstClick.status).toBe(302);
+		expect(firstClick.headers.get("location")).toBe(callbackURL);
+
+		const [deletedUser] = await db
+			.select({ id: user.id })
+			.from(user)
+			.where(eq(user.id, u.id));
+		expect(deletedUser).toBeUndefined();
+
+		// Clicking the link again after deletion redirects cleanly instead of 404 JSON.
+		const secondClick = await app.request(new Request(callbackReqUrl));
+		expect(secondClick.status).toBe(302);
+		expect(secondClick.headers.get("location")).toBe(
+			`${ENV.CORS_ORIGIN.replace(/\/$/, "")}/login?error=delete_link_invalid`,
+		);
+	});
+
+	test("the only owner of an organization can't delete their account", async () => {
+		const u = await signUpUser("Security Owner", "security-owner");
+		ownedUserIds.push(u.id);
+		const done = await u.rpc.onboarding.complete({
+			firstName: "Sole",
+			lastName: "Owner",
+			gender: "female",
+			organizationName: "Sole Owner Co",
+			organizationSlug: `sole-owner-${RUN_ID}`,
+		});
+		if (done.organization?.id) ownedOrgIds.push(done.organization.id);
+
+		const overview = await u.rpc.account.overview();
+		expect(overview.deletionBlockers.soleOwnedOrganizations).toHaveLength(1);
+
+		const res = await deleteRequest(u.cookie, { password: TEST_PASSWORD });
+		expect(res.status).toBe(400);
+		expect(((await res.json()) as { code: string }).code).toBe(
+			"ACCOUNT_DELETION_BLOCKED",
+		);
+	});
+});
+
+/** RFC 6238 code (SHA-1, 30 s, 6 digits), as an authenticator app would show it. */
+function totpCode(base32Secret: string, at = Date.now()): string {
+	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+	let bits = "";
+	for (const char of base32Secret.replace(/=+$/, "").toUpperCase()) {
+		bits += alphabet.indexOf(char).toString(2).padStart(5, "0");
+	}
+	const key = Buffer.from(
+		(bits.match(/.{8}/g) ?? []).map((byte) => Number.parseInt(byte, 2)),
+	);
+	const counter = Buffer.alloc(8);
+	counter.writeBigUInt64BE(BigInt(Math.floor(at / 1000 / 30)));
+	const hmac = crypto.createHmac("sha1", key).update(counter).digest();
+	const offset = (hmac[hmac.length - 1] ?? 0) & 0xf;
+	const value = (hmac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000;
+	return value.toString().padStart(6, "0");
+}
+
+function cookiesFrom(res: Response): string {
+	return res.headers
+		.getSetCookie()
+		.map((c) => c.split(";")[0])
+		.join("; ");
+}
+
+describe("Two-factor authentication and auth audit", () => {
+	const ownedUserIds: string[] = [];
+
+	afterAll(async () => {
+		if (ownedUserIds.length > 0) {
+			await db.delete(user).where(inArray(user.id, ownedUserIds));
+		}
+	});
+
+	async function post(path: string, body: unknown, cookie?: string) {
+		return app.request(
+			new Request(`${AUTH_URL}${path}`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Origin: ENV.CORS_ORIGIN,
+					...(cookie ? { Cookie: cookie } : {}),
+				},
+				body: JSON.stringify(body),
+			}),
+		);
+	}
+
+	/** Turns 2FA on. Returns the secret and the replacement session cookie. */
+	async function enableTwoFactor(
+		u: UserHandle,
+	): Promise<{ secret: string; cookie: string }> {
+		const enable = await post(
+			"/two-factor/enable",
+			{ password: TEST_PASSWORD },
+			u.cookie,
+		);
+		expect(enable.status).toBe(200);
+		const setup = (await enable.json()) as {
+			totpURI: string;
+			backupCodes: string[];
+		};
+		expect(setup.backupCodes.length).toBe(10);
+		const secret = new URL(setup.totpURI).searchParams.get("secret") ?? "";
+		const verify = await post(
+			"/two-factor/verify-totp",
+			{ code: totpCode(secret) },
+			u.cookie,
+		);
+		expect(verify.status).toBe(200);
+		// Turning 2FA on replaces the session; the old cookie is signed out.
+		return { secret, cookie: cookiesFrom(verify) };
+	}
+
+	test("logins and failed logins are written to the audit log", async () => {
+		const u = await signUpUser("Audit Login", "audit-login");
+		ownedUserIds.push(u.id);
+		const failed = await post("/sign-in/email", {
+			email: u.email,
+			password: "wrong-password-1",
+		});
+		expect(failed.status).toBe(401);
+
+		const rows = await db
+			.select({ action: auditLogs.action, metadata: auditLogs.metadata })
+			.from(auditLogs)
+			.where(eq(auditLogs.targetId, u.id));
+		expect(rows.map((r) => r.action)).toContain("auth.login");
+
+		const [failedRow] = await db
+			.select({ metadata: auditLogs.metadata })
+			.from(auditLogs)
+			.where(
+				and(
+					eq(auditLogs.action, "auth.login_failed"),
+					eq(auditLogs.createdAt, auditLogs.createdAt),
+				),
+			)
+			.orderBy(desc(auditLogs.createdAt))
+			.limit(1);
+		expect(failedRow?.metadata).toEqual({ email: u.email });
+	});
+
+	test("password log-in needs the authenticator code once two-factor is on", async () => {
+		const u = await signUpUser("Two Factor", "two-factor");
+		ownedUserIds.push(u.id);
+		const { secret, cookie } = await enableTwoFactor(u);
+
+		const overview = await makeClient(cookie).account.overview();
+		expect(overview.twoFactorEnabled).toBe(true);
+
+		const signIn = await post("/sign-in/email", {
+			email: u.email,
+			password: TEST_PASSWORD,
+		});
+		expect(signIn.status).toBe(200);
+		expect(
+			((await signIn.json()) as { twoFactorRedirect?: boolean })
+				.twoFactorRedirect,
+		).toBe(true);
+		const pending = cookiesFrom(signIn);
+		expect(pending).not.toMatch(/session_token=[^;]/);
+
+		const wrong = await post(
+			"/two-factor/verify-totp",
+			{ code: "000000" },
+			pending,
+		);
+		expect(wrong.status).toBe(401);
+
+		// Codes from the step used to enable 2FA can't be replayed in the same window,
+		// so use the next one (accepted within the drift window).
+		const ok = await post(
+			"/two-factor/verify-totp",
+			{ code: totpCode(secret, Date.now() + 30_000) },
+			pending,
+		);
+		expect(ok.status).toBe(200);
+		expect(cookiesFrom(ok)).toMatch(/session_token=[^;]/);
+
+		const actions = (
+			await db
+				.select({ action: auditLogs.action })
+				.from(auditLogs)
+				.where(eq(auditLogs.targetId, u.id))
+		).map((r) => r.action);
+		expect(actions).toContain("auth.two_factor_enabled");
+
+		const session = cookiesFrom(ok);
+		const disable = await post(
+			"/two-factor/disable",
+			{ password: TEST_PASSWORD },
+			session,
+		);
+		expect(disable.status).toBe(200);
+		const signOut = await post(
+			"/sign-out",
+			{},
+			cookiesFrom(disable) || session,
+		);
+		expect(signOut.status).toBe(200);
+
+		const after = (
+			await db
+				.select({ action: auditLogs.action })
+				.from(auditLogs)
+				.where(eq(auditLogs.targetId, u.id))
+		).map((r) => r.action);
+		expect(after.filter((a) => a === "auth.two_factor_disabled")).toHaveLength(
+			1,
+		);
+		expect(after).toContain("auth.logout");
+		// sign-up login + 2FA login; enabling and disabling 2FA aren't log-ins.
+		expect(after.filter((a) => a === "auth.login")).toHaveLength(2);
+	});
+
+	test("email-code log-in is refused for accounts with two-factor", async () => {
+		const u = await signUpUser("Two Factor Otp", "two-factor-otp");
+		ownedUserIds.push(u.id);
+		await enableTwoFactor(u);
+
+		const send = await post("/email-otp/send-verification-otp", {
+			email: u.email,
+			type: "sign-in",
+		});
+		expect(send.status).toBe(200);
+		// Swap in a code we know; the real one is only stored hashed.
+		const known = "424242";
+		const hashed = Buffer.from(
+			await crypto.subtle.digest("SHA-256", new TextEncoder().encode(known)),
+		).toString("base64url");
+		await db
+			.update(verification)
+			.set({ value: `${hashed}:0` })
+			.where(eq(verification.identifier, `sign-in-otp-${u.email}`));
+
+		const res = await post("/sign-in/email-otp", {
+			email: u.email,
+			otp: known,
+		});
+		expect(res.status).toBe(403);
+		expect(((await res.json()) as { code: string }).code).toBe(
+			"TWO_FACTOR_REQUIRED",
+		);
+		expect(cookiesFrom(res)).not.toMatch(/session_token=[^;]/);
+	});
+});
+
+describe("Emails for addresses without an account", () => {
+	type Sent = { to: string; subject: string };
+
+	async function sendAndCapture(path: string, body: Record<string, unknown>) {
+		const sent: Sent[] = [];
+		const auth = createAuth(ENV, db, {
+			sendEmail: async (message) => {
+				sent.push({ to: message.to, subject: message.subject });
+			},
+		});
+		const res = await auth.handler(
+			new Request(`${AUTH_URL}${path}`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Origin: ENV.CORS_ORIGIN,
+				},
+				body: JSON.stringify(body),
+			}),
+		);
+		// The emails are sent in the background; give them a moment.
+		await new Promise((resolve) => setTimeout(resolve, 150));
+		return { status: res.status, sent };
+	}
+
+	test("a login code request for an unknown email gets a 'no account' email", async () => {
+		const email = `nobody-${RUN_ID}@${TEST_DOMAIN}`;
+		const { status, sent } = await sendAndCapture(
+			"/email-otp/send-verification-otp",
+			{
+				email,
+				type: "sign-in",
+			},
+		);
+		expect(status).toBe(200);
+		expect(sent).toEqual([
+			{ to: email, subject: "No PaisaSpend account for this email" },
+		]);
+	});
+
+	test("a password reset for an unknown email gets a 'no account' email", async () => {
+		const email = `nobody-reset-${RUN_ID}@${TEST_DOMAIN}`;
+		const { status, sent } = await sendAndCapture("/request-password-reset", {
+			email,
+			redirectTo: `${ENV.CORS_ORIGIN}/reset-password`,
+		});
+		expect(status).toBe(200);
+		expect(sent).toEqual([
+			{ to: email, subject: "No PaisaSpend account for this email" },
+		]);
+	});
+
+	test("a registered email gets its login code and nothing else", async () => {
+		const u = await signUpUser("Code Login", "code-login");
+		const { status, sent } = await sendAndCapture(
+			"/email-otp/send-verification-otp",
+			{
+				email: u.email,
+				type: "sign-in",
+			},
+		);
+		expect(status).toBe(200);
+		expect(sent).toHaveLength(1);
+		expect(sent[0]?.subject).toMatch(/is your PaisaSpend login code$/);
 	});
 });
