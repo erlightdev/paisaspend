@@ -101,13 +101,9 @@ function formatRoleLabel(slug: string): string {
 	return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-function getInitials(name: string): string {
-	return name
-		.trim()
-		.split(/\s+/)
-		.slice(0, 2)
-		.map((part) => part[0]?.toUpperCase() ?? "")
-		.join("");
+/** First word of the display name: "Aarav Admin" -> "Aarav". */
+function firstNameOf(name: string): string {
+	return name.trim().split(/\s+/)[0] ?? "";
 }
 
 function AppWorkspaceLayout() {
@@ -414,11 +410,12 @@ function AppWorkspaceLayout() {
 										className="hover:bg-muted/70 focus-visible:ring-ring flex min-h-11 w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-full p-1 text-left transition-[transform,background-color] duration-140 ease-out outline-none group-data-[state=collapsed]/sidebar:justify-center focus-visible:ring-2 motion-safe:active:scale-[0.98]"
 									>
 										<span className="bg-lime font-heading text-ink grid size-8 shrink-0 place-items-center rounded-full text-xs font-extrabold">
-											{getInitials(rbac.user.name) || "U"}
+											{firstNameOf(rbac.user.name).charAt(0).toUpperCase() ||
+												"U"}
 										</span>
 										<span className="min-w-0 flex-1 group-data-[state=collapsed]/sidebar:hidden">
 											<span className="font-heading text-foreground block truncate text-sm font-bold">
-												{rbac.user.name}
+												{firstNameOf(rbac.user.name) || rbac.user.name}
 											</span>
 											<span className="text-muted-foreground block truncate text-xs">
 												{rbac.user.email}
