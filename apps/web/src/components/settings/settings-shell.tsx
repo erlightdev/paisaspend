@@ -21,6 +21,7 @@ const NAV_ICON_COLORS: Record<string, string> = {
 	"two-factor": "text-amber-500",
 	sessions: "text-violet-500",
 	notifications: "text-orange-500",
+	categories: "text-sky-500",
 	overview: "text-lime-deep dark:text-lime",
 	settings: "text-amber-500",
 	members: "text-pink-deep",

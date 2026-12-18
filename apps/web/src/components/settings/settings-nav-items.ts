@@ -6,6 +6,7 @@ import {
 	LifeBuoy,
 	type LucideIcon,
 	ShieldCheck,
+	Tags,
 	UserRound,
 } from "lucide-react";
 
@@ -60,6 +61,12 @@ const ACCOUNT_ITEMS: SettingsNavItem[] = [
 		label: "Notifications",
 		to: "/app/settings/notifications",
 		icon: Bell,
+	},
+	{
+		id: "categories",
+		label: "Categories",
+		to: "/app/settings/categories",
+		icon: Tags,
 	},
 ];
 
