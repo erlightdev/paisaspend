@@ -16,7 +16,6 @@ import {
 	PiggyBank,
 	ReceiptText,
 	Settings,
-	Target,
 	TrendingUp,
 	Wallet,
 } from "lucide-react";
@@ -129,13 +128,6 @@ export const ACCOUNT_ITEMS: FinanceNavItem[] = [
 		icon: TrendingUp,
 		iconClassName: "text-orange-500",
 	},
-	{
-		id: "goals",
-		label: "Goals",
-		to: "/app/user/accounts/goals",
-		icon: Target,
-		iconClassName: "text-emerald-500",
-	},
 ];
 
 export const PLANNING_ITEMS: FinanceNavItem[] = [
@@ -157,7 +149,7 @@ export const FOOTER_ITEMS: FinanceNavItem[] = [
 	{
 		id: "help-center",
 		label: "Help Center",
-		to: "/app/user/help-center",
+		to: "/app/settings/help",
 		icon: CircleHelp,
 	},
 	{
