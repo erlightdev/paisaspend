@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { SubscriptionsPage } from "@/components/subscriptions/subscriptions-page";
+import { BillsPage } from "@/components/bills/bills-page";
 
-export const Route = createFileRoute("/_auth/app/user/subscriptions")({
-	head: () => ({ meta: [{ title: "Subscriptions · PaisaSpend" }] }),
-	component: SubscriptionsPage,
+export const Route = createFileRoute("/_auth/app/user/bills")({
+	head: () => ({ meta: [{ title: "Bills · PaisaSpend" }] }),
+	component: BillsPage,
 });

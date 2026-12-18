@@ -31,7 +31,7 @@ import {
 /**
  * User-facing finance navigation built from beUI's animated-sidebar parts:
  * Dashboard and Analytics, a collapsible Transactions item (it opens All
- * transactions; Income and Expenses sit beneath it), Loans and Subscriptions. The
+ * transactions; Income and Expenses sit beneath it), Loans and Bills. The
  * active row follows the URL; the shared highlight slides between rows.
  */
 export function FinanceSidebarNav({

@@ -81,9 +81,9 @@ export const FINANCE_BOTTOM_ITEMS: FinanceNavItem[] = [
 		icon: HandCoins,
 	},
 	{
-		id: "subscriptions",
-		label: "Subscriptions",
-		to: "/app/user/subscriptions",
+		id: "bills",
+		label: "Bills",
+		to: "/app/user/bills",
 		icon: CalendarClock,
 	},
 ];
