@@ -1,10 +1,25 @@
 import { Switch } from "@paisaspend/ui/components/motion/switch";
 import { Skeleton } from "@paisaspend/ui/components/skeleton";
+import { cn } from "@paisaspend/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Lock } from "lucide-react";
+import {
+	Briefcase,
+	Lock,
+	type LucideIcon,
+	ShieldAlert,
+	Sparkles,
+	Wallet,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
-
+import {
+	BENTO,
+	IconTile,
+	SettingsPage,
+	SettingsPageHeader,
+	type Tint,
+	WELL,
+} from "@/components/settings/settings-ui";
 import { orpc } from "@/utils/orpc";
 
 type NotificationKey =
@@ -16,10 +31,14 @@ type NotificationKey =
 
 const GROUPS: {
 	title: string;
+	icon: LucideIcon;
+	tint: Tint;
 	rows: { key: NotificationKey; label: string; description: string }[];
 }[] = [
 	{
 		title: "Money",
+		icon: Wallet,
+		tint: "lime",
 		rows: [
 			{
 				key: "weeklySummary",
@@ -40,6 +59,8 @@ const GROUPS: {
 	},
 	{
 		title: "Workspace",
+		icon: Briefcase,
+		tint: "gold",
 		rows: [
 			{
 				key: "workspaceActivity",
@@ -50,6 +71,8 @@ const GROUPS: {
 	},
 	{
 		title: "PaisaSpend",
+		icon: Sparkles,
+		tint: "violet",
 		rows: [
 			{
 				key: "productUpdates",
@@ -60,9 +83,8 @@ const GROUPS: {
 	},
 ];
 
-// The beUI switch at a size that sits in a compact row.
-const SWITCH_CLASSES =
-	"[&_button[data-state=checked]]:bg-lime [&_button]:h-6 [&_button]:w-10 [&_button>div]:size-4 [&_button>div>div]:size-4";
+// The beUI switch in lime when on.
+const SWITCH_CLASSES = "[&_button[data-state=checked]]:bg-lime";
 
 function Row({
 	label,
@@ -74,21 +96,44 @@ function Row({
 	children: ReactNode;
 }) {
 	return (
-		<li className="hover:bg-muted/30 flex items-center gap-4 px-4 py-2.5 transition-colors duration-150 ease-out">
-			<div className="min-w-0 flex-1">
-				<p className="flex items-center gap-1.5 text-sm font-medium">{label}</p>
-				<p className="text-muted-foreground truncate text-xs">{description}</p>
+		<li
+			className={cn(
+				WELL,
+				"flex items-center justify-between gap-4 px-3.5 py-3",
+			)}
+		>
+			<div className="min-w-0">
+				<p className="flex items-center gap-1.5 text-sm font-bold">{label}</p>
+				<p className="text-muted-foreground mt-0.5 text-xs leading-snug text-pretty">
+					{description}
+				</p>
 			</div>
 			{children}
 		</li>
 	);
 }
 
-function GroupLabel({ children }: { children: ReactNode }) {
+function GroupCard({
+	title,
+	icon: Icon,
+	tint,
+	children,
+}: {
+	title: string;
+	icon: LucideIcon;
+	tint: Tint;
+	children: ReactNode;
+}) {
 	return (
-		<li className="text-muted-foreground bg-muted/20 px-4 pt-3 pb-1.5 text-[11px] font-medium tracking-[0.08em] uppercase">
-			{children}
-		</li>
+		<section className={cn(BENTO, "grid gap-3 p-5")}>
+			<div className="flex items-center gap-3">
+				<IconTile tint={tint}>
+					<Icon />
+				</IconTile>
+				<h3 className="font-heading text-base font-bold">{title}</h3>
+			</div>
+			<ul className="grid gap-2">{children}</ul>
+		</section>
 	);
 }
 
@@ -117,64 +162,68 @@ export function NotificationsPage() {
 	);
 
 	return (
-		<div className="grid max-w-2xl gap-4">
-			<header className="flex items-end justify-between gap-3">
-				<div className="grid gap-1">
-					<h2 className="text-2xl font-extrabold tracking-tight">
-						Notifications
-					</h2>
-					<p className="text-muted-foreground text-sm text-pretty">
-						Choose which emails you get. Changes save as you go.
-					</p>
-				</div>
-			</header>
+		<SettingsPage>
+			<SettingsPageHeader
+				title="Notifications"
+				description="Emails we send you. Changes save as you go."
+			/>
 
 			{prefsQuery.isLoading ? (
-				<Skeleton className="h-80 rounded-2xl" />
+				<div className="grid gap-3" aria-busy="true">
+					<Skeleton className="h-36 rounded-2xl" />
+					<Skeleton className="h-64 rounded-2xl" />
+				</div>
 			) : (
-				<ul className="border-border bg-card divide-border/60 divide-y overflow-hidden rounded-2xl border">
-					<GroupLabel>Security</GroupLabel>
-					<Row
-						label={
-							<>
-								Security alerts
-								<Lock
-									className="text-muted-foreground size-3"
-									aria-hidden="true"
-								/>
-							</>
-						}
-						description="New sign-ins, password and 2FA changes. Always on."
-					>
-						<Switch
-							checked
-							disabled
-							onCheckedChange={() => {}}
-							ariaLabel="Security alerts (always on)"
-							className={SWITCH_CLASSES}
-						/>
-					</Row>
-					{GROUPS.map((group) => [
-						<GroupLabel key={`${group.title}-label`}>{group.title}</GroupLabel>,
-						...group.rows.map((row) => (
-							<Row
-								key={row.key}
-								label={row.label}
-								description={row.description}
-							>
-								<Switch
-									checked={Boolean(prefsQuery.data?.[row.key])}
-									onCheckedChange={(value) =>
-										savePrefs.mutate({ [row.key]: value })
-									}
-									ariaLabel={row.label}
-									className={SWITCH_CLASSES}
-								/>
-							</Row>
-						)),
-					])}
-				</ul>
+				<div className="grid gap-3">
+					<GroupCard title="Security" icon={ShieldAlert} tint="pink">
+						<Row
+							label={
+								<>
+									Security alerts
+									<Lock
+										className="text-muted-foreground size-3.5"
+										aria-hidden="true"
+									/>
+								</>
+							}
+							description="New log-ins, password and 2FA changes."
+						>
+							<Switch
+								checked
+								disabled
+								onCheckedChange={() => {}}
+								ariaLabel="Security alerts (always on)"
+								className={SWITCH_CLASSES}
+							/>
+						</Row>
+					</GroupCard>
+					{GROUPS.map((group) => (
+						<GroupCard
+							key={group.title}
+							title={group.title}
+							icon={group.icon}
+							tint={group.tint}
+						>
+							{group.rows.map((row) => (
+								<Row
+									key={row.key}
+									label={row.label}
+									description={row.description}
+								>
+									<Switch
+										checked={Boolean(prefsQuery.data?.[row.key])}
+										onCheckedChange={(value) =>
+											savePrefs.mutate({ [row.key]: value })
+										}
+										ariaLabel={row.label}
+										className={SWITCH_CLASSES}
+									/>
+								</Row>
+							))}
+						</GroupCard>
+					))}
+				</div>
 			)}
-		</div>
+		</SettingsPage>
 	);
 }

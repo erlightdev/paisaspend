@@ -8,23 +8,26 @@ import {
 	SelectValue,
 } from "@paisaspend/ui/components/motion/select";
 import { Skeleton } from "@paisaspend/ui/components/skeleton";
+import { cn } from "@paisaspend/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AtSign, Camera } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { EmailRow } from "@/components/settings/email-row";
+import {
+	BENTO,
+	FIELD_LABEL,
+	SettingsPage,
+	SettingsPageHeader,
+	TACTILE_INPUT,
+	tactile,
+} from "@/components/settings/settings-ui";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/utils/orpc";
 
 type Gender = "male" | "female" | "other";
 
 const PHOTO_SIZE = 256;
-
-const FIELD_CLASSES = {
-	label: "text-xs font-medium text-muted-foreground",
-	field: "h-9 bg-background",
-	input: "text-sm",
-};
 
 /** Crops to a centred square and shrinks it, so the upload stays small. */
 async function resizePhoto(file: File): Promise<string> {
@@ -134,188 +137,185 @@ export function ProfilePage() {
 			...(photo !== undefined ? { image: photo } : {}),
 		});
 
+	const reset = () => {
+		setFirstName(baseFirst);
+		setLastName(baseLast);
+		setUsername(baseUsername);
+		setGender(baseGender);
+		setPhoto(undefined);
+	};
+	const displayName =
+		[firstName, lastName].filter((v) => v.trim()).join(" ") || "Your name";
+
 	return (
-		<div className="grid max-w-2xl gap-6">
-			<header className="grid gap-1">
-				<h2 className="text-2xl font-extrabold tracking-tight">Profile</h2>
-				<p className="text-muted-foreground text-sm text-pretty">
-					How you appear in the sidebar, on invites and to teammates.
-				</p>
-			</header>
+		<SettingsPage>
+			<SettingsPageHeader
+				title="Profile"
+				description="How you appear in the sidebar, on invites and to teammates."
+			/>
 
 			{profileQuery.isLoading ? (
-				<Skeleton className="h-64 rounded-2xl" />
+				<div className="grid gap-3" aria-busy="true">
+					<Skeleton className="h-72 rounded-2xl" />
+				</div>
 			) : (
 				<form
-					className="border-border bg-card overflow-hidden rounded-2xl border"
+					className="grid gap-3"
 					onSubmit={(e) => {
 						e.preventDefault();
 						submit();
 					}}
 				>
-					<div className="flex items-center gap-4 p-4 sm:p-5">
-						<button
-							type="button"
-							onClick={() => fileRef.current?.click()}
-							aria-label="Change photo"
-							className="group/photo focus-visible:ring-ring relative size-14 shrink-0 cursor-pointer overflow-hidden rounded-full transition-transform duration-150 ease-out outline-none focus-visible:ring-2 active:scale-[0.97]"
-						>
-							{shownPhoto ? (
-								<img
-									src={shownPhoto}
-									alt=""
-									width={56}
-									height={56}
-									className="size-full object-cover"
-								/>
-							) : (
-								<span className="bg-muted text-foreground grid size-full place-items-center text-base font-semibold">
-									{initialsOf(firstName, lastName, profile?.email ?? "")}
-								</span>
-							)}
-							<span className="bg-ink/50 absolute inset-0 grid place-items-center text-white opacity-0 transition-opacity duration-150 ease-out group-hover/photo:opacity-100 group-focus-visible/photo:opacity-100">
-								<Camera className="size-4" aria-hidden="true" />
-							</span>
-						</button>
-						<div className="min-w-0 flex-1">
-							<p className="truncate text-sm font-semibold">
-								{[firstName, lastName].filter((v) => v.trim()).join(" ") ||
-									"Your name"}
-							</p>
-							<p className="text-muted-foreground truncate text-xs">
-								{profile?.email}
-							</p>
-						</div>
-						<div className="flex shrink-0 items-center gap-1">
-							{shownPhoto ? (
-								<Button
+					<section className={cn(BENTO, "grid gap-5 p-5")}>
+						{/* Identity */}
+						<div className="flex items-center gap-3.5">
+							<div className="relative shrink-0">
+								<button
 									type="button"
-									variant="ghost"
-									size="xs"
-									className="text-muted-foreground hover:text-destructive rounded-full"
-									onClick={() => setPhoto(null)}
+									onClick={() => fileRef.current?.click()}
+									aria-label="Change photo"
+									className="bg-ink dark:bg-lime dark:text-ink focus-visible:ring-ring font-heading focus-visible:ring-offset-card grid size-12 cursor-pointer place-items-center overflow-hidden rounded-2xl text-base font-extrabold text-white outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
 								>
-									Remove
-								</Button>
-							) : null}
-							<Button
-								type="button"
-								variant="outline"
-								size="xs"
-								className="rounded-full"
-								onClick={() => fileRef.current?.click()}
-							>
-								<Camera className="size-3.5" aria-hidden="true" />
-								{shownPhoto ? "Change" : "Upload"}
-							</Button>
-						</div>
-						<input
-							ref={fileRef}
-							type="file"
-							accept="image/png,image/jpeg,image/webp"
-							className="sr-only"
-							tabIndex={-1}
-							onChange={(e) => {
-								onPickPhoto(e.target.files?.[0]);
-								e.target.value = "";
-							}}
-						/>
-					</div>
-
-					<div className="border-border grid gap-3 border-t p-4 sm:grid-cols-2 sm:p-5">
-						<Input
-							id="profile-first-name"
-							label="First name"
-							required
-							value={firstName}
-							onChange={setFirstName}
-							autoComplete="given-name"
-							classNames={FIELD_CLASSES}
-						/>
-						<Input
-							id="profile-last-name"
-							label="Last name"
-							value={lastName}
-							onChange={setLastName}
-							autoComplete="family-name"
-							classNames={FIELD_CLASSES}
-						/>
-						<Input
-							id="profile-username"
-							label="Username"
-							value={username}
-							onChange={(v) => setUsername(v.replace(/[^a-zA-Z0-9_]/g, ""))}
-							placeholder="your_name"
-							autoComplete="username"
-							leftIcon={<AtSign />}
-							classNames={FIELD_CLASSES}
-						/>
-						<div className="grid gap-1.5">
-							<span
-								id="profile-gender-label"
-								className="text-muted-foreground px-1 text-xs font-medium"
-							>
-								Sex
-							</span>
-							<Select
-								value={gender || "unset"}
-								onValueChange={(v) =>
-									setGender(v === "unset" ? "" : (v as Gender))
-								}
-							>
-								<SelectTrigger
-									aria-labelledby="profile-gender-label"
-									className="bg-background h-9 text-sm"
+									{shownPhoto ? (
+										<img
+											src={shownPhoto}
+											alt=""
+											width={48}
+											height={48}
+											className="size-full object-cover"
+										/>
+									) : (
+										initialsOf(firstName, lastName, profile?.email ?? "")
+									)}
+								</button>
+								<span
+									aria-hidden="true"
+									className="bg-lime text-ink ring-card pointer-events-none absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-md ring-2"
 								>
-									<SelectValue placeholder="Prefer not to say" />
-								</SelectTrigger>
-								<SelectContent className="bg-card z-30">
-									<SelectItem value="unset">Prefer not to say</SelectItem>
-									<SelectItem value="female">Female</SelectItem>
-									<SelectItem value="male">Male</SelectItem>
-									<SelectItem value="other">Other</SelectItem>
-								</SelectContent>
-							</Select>
+									<Camera className="size-3" />
+								</span>
+							</div>
+							<div className="min-w-0 flex-1">
+								<p className="font-heading truncate text-base font-bold">
+									{displayName}
+								</p>
+								<p className="text-muted-foreground truncate text-xs">
+									{username.trim() ? `@${username.trim()} · ` : ""}
+									<button
+										type="button"
+										onClick={() => fileRef.current?.click()}
+										className="hover:text-foreground focus-visible:ring-ring cursor-pointer rounded font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+									>
+										{shownPhoto ? "Change photo" : "Add photo"}
+									</button>
+									{shownPhoto ? (
+										<>
+											{" · "}
+											<button
+												type="button"
+												onClick={() => setPhoto(null)}
+												className="focus-visible:ring-ring dark:text-pink cursor-pointer rounded font-medium text-[#d62849] underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+											>
+												Remove
+											</button>
+										</>
+									) : null}
+								</p>
+							</div>
+							<input
+								ref={fileRef}
+								type="file"
+								accept="image/png,image/jpeg,image/webp"
+								className="sr-only"
+								tabIndex={-1}
+								onChange={(e) => {
+									onPickPhoto(e.target.files?.[0]);
+									e.target.value = "";
+								}}
+							/>
 						</div>
-					</div>
 
-					<EmailRow email={profile?.email ?? ""} />
+						{/* Details */}
+						<div className="grid gap-4 sm:grid-cols-2">
+							<Input
+								id="profile-first-name"
+								label="First name"
+								required
+								value={firstName}
+								onChange={setFirstName}
+								autoComplete="given-name"
+								classNames={TACTILE_INPUT}
+							/>
+							<Input
+								id="profile-last-name"
+								label="Last name"
+								value={lastName}
+								onChange={setLastName}
+								autoComplete="family-name"
+								classNames={TACTILE_INPUT}
+							/>
+							<Input
+								id="profile-username"
+								label="Username"
+								value={username}
+								onChange={(v) => setUsername(v.replace(/[^a-zA-Z0-9_]/g, ""))}
+								placeholder="your_name"
+								autoComplete="username"
+								leftIcon={<AtSign />}
+								classNames={TACTILE_INPUT}
+							/>
+							<div className="flex flex-col gap-1.5">
+								<span id="profile-gender-label" className={FIELD_LABEL}>
+									Sex
+								</span>
+								<Select
+									value={gender || "unset"}
+									onValueChange={(v) =>
+										setGender(v === "unset" ? "" : (v as Gender))
+									}
+								>
+									<SelectTrigger
+										aria-labelledby="profile-gender-label"
+										className="bg-muted h-10 rounded-lg border-2 border-transparent text-sm font-medium"
+									>
+										<SelectValue placeholder="Prefer not to say" />
+									</SelectTrigger>
+									<SelectContent className="bg-card z-30">
+										<SelectItem value="unset">Prefer not to say</SelectItem>
+										<SelectItem value="female">Female</SelectItem>
+										<SelectItem value="male">Male</SelectItem>
+										<SelectItem value="other">Other</SelectItem>
+									</SelectContent>
+								</Select>
+							</div>
+						</div>
 
-					<div className="border-border bg-muted/30 flex items-center justify-between gap-3 border-t px-4 py-2.5 sm:px-5">
-						<p className="text-muted-foreground text-xs">
-							{dirty ? "Unsaved changes" : "Saved"}
-						</p>
-						<div className="flex items-center gap-1.5">
+						<div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
 							{dirty ? (
 								<Button
 									type="button"
 									variant="ghost"
 									size="xs"
-									className="rounded-full"
-									onClick={() => {
-										setFirstName(baseFirst);
-										setLastName(baseLast);
-										setUsername(baseUsername);
-										setGender(baseGender);
-										setPhoto(undefined);
-									}}
+									onClick={reset}
+									className="h-9 rounded-xl px-3.5 text-xs font-semibold"
 								>
-									Discard
+									Reset
 								</Button>
 							) : null}
 							<Button
 								type="submit"
-								variant="lime"
 								size="xs"
-								className="rounded-full"
+								className={cn(tactile("plum"), "h-9 px-4 text-xs")}
 								disabled={!dirty || !firstName.trim() || saveProfile.isPending}
 							>
-								{saveProfile.isPending ? "Saving…" : "Save"}
+								{saveProfile.isPending ? "Saving…" : "Save changes"}
 							</Button>
 						</div>
-					</div>
+					</section>
+
+					<EmailRow email={profile?.email ?? ""} />
 				</form>
 			)}
-		</div>
+		</SettingsPage>
 	);
 }

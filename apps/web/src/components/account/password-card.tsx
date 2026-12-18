@@ -1,13 +1,7 @@
 import { Button } from "@paisaspend/ui/components/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@paisaspend/ui/components/card";
 import { Checkbox } from "@paisaspend/ui/components/checkbox";
 import { PasswordStrengthMeter } from "@paisaspend/ui/components/motion/password-strength";
+import { cn } from "@paisaspend/ui/lib/utils";
 import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { KeyRound } from "lucide-react";
@@ -17,6 +11,12 @@ import z from "zod";
 
 import { AuthField } from "@/components/auth/auth-field";
 import { requestPasswordReset } from "@/components/auth/forgot-password-form";
+import {
+	FIELD_LABEL,
+	SettingsSection,
+	TACTILE_FIELD,
+	tactile,
+} from "@/components/settings/settings-ui";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
 
@@ -39,8 +39,8 @@ const schema = z
 		path: ["newPassword"],
 	});
 
-// Settings-sized fields; the auth pages keep the larger default.
-const COMPACT_INPUT = "min-h-10 py-2 pr-12 text-sm";
+// Settings-styled fields; the auth pages keep their own look.
+const COMPACT_INPUT = cn(TACTILE_FIELD, "min-h-12 py-2 pr-12");
 
 export function PasswordCard({
 	email,
@@ -50,22 +50,18 @@ export function PasswordCard({
 	hasPassword: boolean;
 }) {
 	return (
-		<Card size="sm">
-			<CardHeader>
-				<CardTitle className="flex items-center gap-2 text-base">
-					<KeyRound className="size-4" aria-hidden="true" />
-					Password
-				</CardTitle>
-				<CardDescription>
-					{hasPassword
-						? "Change the password you use to log in. You’ll get an email confirming it."
-						: "You log in with Google or an email code. Set a password to log in with it too."}
-				</CardDescription>
-			</CardHeader>
-			<CardContent>
-				{hasPassword ? <ChangePasswordForm /> : <SetPassword email={email} />}
-			</CardContent>
-		</Card>
+		<SettingsSection
+			icon={<KeyRound />}
+			tint="lime"
+			title="Password"
+			description={
+				hasPassword
+					? "Update your password. We’ll email you a confirmation."
+					: "You log in with Google or an email code. Set a password to log in with it too."
+			}
+		>
+			{hasPassword ? <ChangePasswordForm /> : <SetPassword email={email} />}
+		</SettingsSection>
 	);
 }
 
@@ -86,7 +82,8 @@ function SetPassword({ email }: { email: string }) {
 	return (
 		<Button
 			type="button"
-			variant="outline"
+			size="sm"
+			className={cn(tactile("soft"), "h-10 text-xs")}
 			disabled={sending}
 			onClick={async () => {
 				setSending(true);
@@ -150,7 +147,7 @@ function ChangePasswordForm() {
 				e.stopPropagation();
 				form.handleSubmit();
 			}}
-			className="grid max-w-xl gap-x-3 gap-y-0.5 sm:grid-cols-2"
+			className="grid gap-x-3 gap-y-0.5 sm:grid-cols-2"
 		>
 			{/* Lets password managers match the change to the right account. */}
 			<input
@@ -162,12 +159,13 @@ function ChangePasswordForm() {
 			/>
 			<form.Field name="currentPassword">
 				{(field) => (
-					<div className="sm:col-span-2 sm:max-w-[calc(50%-0.375rem)]">
+					<div className="sm:col-span-2">
 						<AuthField
 							label="Current password"
 							name={field.name}
 							type="password"
 							className={COMPACT_INPUT}
+							labelClassName={FIELD_LABEL}
 							autoComplete="current-password"
 							value={field.state.value}
 							onBlur={field.handleBlur}
@@ -185,6 +183,7 @@ function ChangePasswordForm() {
 							name={field.name}
 							type="password"
 							className={COMPACT_INPUT}
+							labelClassName={FIELD_LABEL}
 							autoComplete="new-password"
 							placeholder="At least 8 characters"
 							value={field.state.value}
@@ -206,6 +205,7 @@ function ChangePasswordForm() {
 						name={field.name}
 						type="password"
 						className={COMPACT_INPUT}
+						labelClassName={FIELD_LABEL}
 						autoComplete="new-password"
 						value={field.state.value}
 						onBlur={field.handleBlur}
@@ -214,7 +214,7 @@ function ChangePasswordForm() {
 					/>
 				)}
 			</form.Field>
-			<div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+			<div className="border-border/60 mt-2 flex flex-wrap items-center justify-between gap-4 border-t pt-4 sm:col-span-2">
 				<form.Field name="signOutOthers">
 					{(field) => (
 						<div className="flex items-center gap-2.5">
@@ -237,12 +237,11 @@ function ChangePasswordForm() {
 					{(isSubmitting) => (
 						<Button
 							type="submit"
-							variant="lime"
 							size="xs"
 							disabled={isSubmitting}
-							className="h-9 rounded-full px-4"
+							className={cn(tactile("lime"), "h-10 px-5 text-xs")}
 						>
-							{isSubmitting ? "Saving…" : "Change password"}
+							{isSubmitting ? "Saving…" : "Update password"}
 						</Button>
 					)}
 				</form.Subscribe>

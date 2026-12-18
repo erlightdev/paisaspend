@@ -1,20 +1,21 @@
 import { describeDevice } from "@paisaspend/auth/device";
 import { Button } from "@paisaspend/ui/components/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@paisaspend/ui/components/card";
 import { Skeleton } from "@paisaspend/ui/components/skeleton";
+import { cn } from "@paisaspend/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Laptop, Smartphone } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { StatusBadge } from "@/components/rbac/status-badge";
+import {
+	Chip,
+	SettingsIconTile,
+	SettingsSection,
+	tactile,
+	WELL,
+} from "@/components/settings/settings-ui";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
+import { client } from "@/utils/orpc";
 
 const SESSIONS_KEY = ["auth-sessions"];
 
@@ -22,15 +23,25 @@ const relativeTime = new Intl.RelativeTimeFormat(undefined, {
 	numeric: "auto",
 });
 
-function lastActive(date: Date): string {
+function lastUpdated(date: Date): string {
 	const minutes = Math.round((date.getTime() - Date.now()) / 60_000);
-	if (Math.abs(minutes) < 1) return "Active now";
+	if (!Number.isFinite(minutes)) return "Last refreshed unknown";
+	if (Math.abs(minutes) < 1) return "Refreshed just now";
 	if (Math.abs(minutes) < 60)
-		return `Active ${relativeTime.format(minutes, "minute")}`;
+		return `Refreshed ${relativeTime.format(minutes, "minute")}`;
 	const hours = Math.round(minutes / 60);
 	if (Math.abs(hours) < 24)
-		return `Active ${relativeTime.format(hours, "hour")}`;
-	return `Active ${relativeTime.format(Math.round(hours / 24), "day")}`;
+		return `Refreshed ${relativeTime.format(hours, "hour")}`;
+	return `Refreshed ${relativeTime.format(Math.round(hours / 24), "day")}`;
+}
+
+class SessionRequestError extends Error {
+	constructor(
+		message: string,
+		readonly code?: string,
+	) {
+		super(message);
+	}
 }
 
 async function unwrap<T>(
@@ -40,7 +51,7 @@ async function unwrap<T>(
 	}>,
 ): Promise<T> {
 	const { data, error } = await promise;
-	if (error) throw new Error(authErrorMessage(error));
+	if (error) throw new SessionRequestError(authErrorMessage(error), error.code);
 	return data as T;
 }
 
@@ -50,15 +61,21 @@ export function SessionsCard() {
 	const queryClient = useQueryClient();
 	const [page, setPage] = useState(0);
 	const { data: current } = authClient.useSession();
-	const currentToken = current?.session.token;
+	const currentId = current?.session.id;
 
 	const sessionsQuery = useQuery({
-		queryKey: SESSIONS_KEY,
-		queryFn: () => unwrap(authClient.listSessions()),
+		queryKey: [...SESSIONS_KEY, currentId],
+		queryFn: () => client.account.sessions(),
+		enabled: !!currentId,
+		meta: { handlesError: true },
 	});
 
 	const revoke = useMutation({
-		mutationFn: (token: string) => unwrap(authClient.revokeSession({ token })),
+		mutationFn: async (id: string) => {
+			const result = await client.account.revokeSession({ id });
+			if (!result.revoked)
+				throw new Error("Couldn’t sign out that session. Try again.");
+		},
 		onSuccess: () => {
 			toast.success("Signed out of that device.");
 			queryClient.invalidateQueries({ queryKey: SESSIONS_KEY });
@@ -76,11 +93,11 @@ export function SessionsCard() {
 	});
 
 	const sessions = [...(sessionsQuery.data ?? [])].sort((a, b) => {
-		if (a.token === currentToken) return -1;
-		if (b.token === currentToken) return 1;
+		if (a.id === currentId) return -1;
+		if (b.id === currentId) return 1;
 		return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
 	});
-	const otherCount = sessions.filter((s) => s.token !== currentToken).length;
+	const otherCount = sessions.filter((s) => s.id !== currentId).length;
 	const pageCount = Math.max(1, Math.ceil(sessions.length / PAGE_SIZE));
 	// Clamp, so signing out the last session on a page doesn't strand you on an empty one.
 	const currentPage = Math.min(page, pageCount - 1);
@@ -90,18 +107,28 @@ export function SessionsCard() {
 	);
 
 	return (
-		<Card size="sm">
-			<CardHeader>
-				<CardTitle className="text-base">Where you’re logged in</CardTitle>
-				<CardDescription>
-					Sign out of any device you don’t recognise, then change your password.
-				</CardDescription>
-			</CardHeader>
-			<CardContent className="grid gap-4">
+		<SettingsSection
+			aside={
+				!sessionsQuery.isError && otherCount > 1 ? (
+					<Button
+						type="button"
+						size="sm"
+						className={cn(tactile("soft"), "h-9 px-3.5 text-xs")}
+						disabled={revokeOthers.isPending || revoke.isPending || !currentId}
+						onClick={() => revokeOthers.mutate()}
+					>
+						{revokeOthers.isPending
+							? "Signing out…"
+							: `Sign out ${otherCount} other devices`}
+					</Button>
+				) : null
+			}
+		>
+			<div className="grid gap-4">
 				{sessionsQuery.isPending ? (
 					<div className="grid gap-3" aria-busy="true">
-						<Skeleton className="h-14 rounded-xl" />
-						<Skeleton className="h-14 rounded-xl" />
+						<Skeleton className="h-16 rounded-2xl" />
+						<Skeleton className="h-16 rounded-2xl" />
 					</div>
 				) : sessionsQuery.isError ? (
 					<p className="text-destructive text-sm">
@@ -114,34 +141,46 @@ export function SessionsCard() {
 							Try again
 						</button>
 					</p>
+				) : sessions.length === 0 ? (
+					<p className="text-muted-foreground text-sm">
+						No active sessions found. Try refreshing this page.
+					</p>
 				) : (
-					<ul className="divide-border divide-y">
+					<ul className="grid gap-2">
 						{pageSessions.map((s) => {
-							const isCurrent = s.token === currentToken;
+							const isCurrent = s.id === currentId;
 							const device = describeDevice(s.userAgent);
 							const Icon = /iOS|Android|app/.test(device) ? Smartphone : Laptop;
 							return (
 								<li
 									key={s.id}
-									className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+									className={cn(
+										WELL,
+										"flex flex-wrap items-center justify-between gap-3 px-4 py-3",
+									)}
 								>
 									<div className="flex min-w-0 items-center gap-3">
-										<Icon
-											className="text-muted-foreground size-5 shrink-0"
-											aria-hidden="true"
-										/>
+										<SettingsIconTile>
+											<Icon />
+										</SettingsIconTile>
 										<div className="min-w-0">
-											<div className="flex flex-wrap items-center gap-2 font-semibold">
+											<div className="flex flex-wrap items-center gap-2 text-sm font-bold">
 												{device}
 												{isCurrent ? (
-													<StatusBadge tone="active" label="This device" />
+													<Chip>
+														<span
+															aria-hidden="true"
+															className="bg-lime size-1.5 rounded-full"
+														/>
+														This device
+													</Chip>
 												) : null}
 											</div>
-											<div className="text-muted-foreground text-sm">
+											<div className="text-muted-foreground mt-0.5 text-xs">
 												{[
 													isCurrent
 														? "Active now"
-														: lastActive(new Date(s.updatedAt)),
+														: lastUpdated(new Date(s.updatedAt)),
 													s.ipAddress,
 												]
 													.filter(Boolean)
@@ -152,10 +191,12 @@ export function SessionsCard() {
 									{isCurrent ? null : (
 										<Button
 											type="button"
-											variant="outline"
 											size="sm"
-											disabled={revoke.isPending}
-											onClick={() => revoke.mutate(s.token)}
+											className={cn(tactile("soft"), "h-9 px-3.5 text-xs")}
+											disabled={
+												revoke.isPending || revokeOthers.isPending || !currentId
+											}
+											onClick={() => revoke.mutate(s.id)}
 											aria-label={`Sign out ${device}`}
 										>
 											Sign out
@@ -166,7 +207,7 @@ export function SessionsCard() {
 						})}
 					</ul>
 				)}
-				{pageCount > 1 ? (
+				{!sessionsQuery.isError && pageCount > 1 ? (
 					<nav
 						aria-label="Session pages"
 						className="flex items-center justify-between gap-3 text-xs"
@@ -205,20 +246,7 @@ export function SessionsCard() {
 						</div>
 					</nav>
 				) : null}
-				{otherCount > 1 ? (
-					<Button
-						type="button"
-						variant="outline"
-						className="justify-self-start"
-						disabled={revokeOthers.isPending}
-						onClick={() => revokeOthers.mutate()}
-					>
-						{revokeOthers.isPending
-							? "Signing out…"
-							: `Sign out of ${otherCount} other devices`}
-					</Button>
-				) : null}
-			</CardContent>
-		</Card>
+			</div>
+		</SettingsSection>
 	);
 }

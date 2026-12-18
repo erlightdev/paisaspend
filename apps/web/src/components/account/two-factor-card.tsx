@@ -1,15 +1,20 @@
 import { Button } from "@paisaspend/ui/components/button";
-import { Card, CardContent } from "@paisaspend/ui/components/card";
 import { Input } from "@paisaspend/ui/components/input";
 import { Label } from "@paisaspend/ui/components/label";
 import { cn } from "@paisaspend/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
-import { Copy, Download, Smartphone } from "lucide-react";
+import { Copy, Download, ShieldCheck, Smartphone } from "lucide-react";
 import { useId, useState } from "react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 
 import { CodeForm } from "@/components/auth/code-form";
+import {
+	BENTO,
+	Chip,
+	IconTile,
+	tactile,
+} from "@/components/settings/settings-ui";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
 import { orpc } from "@/utils/orpc";
@@ -58,9 +63,8 @@ export function TwoFactorCard({
 		<div className="flex flex-wrap gap-1.5">
 			<Button
 				type="button"
-				variant="outline"
 				size="xs"
-				className="rounded-full"
+				className={cn(tactile("soft"), "h-10 px-4 text-xs")}
 				onClick={() => setStep({ kind: "password", purpose: "codes" })}
 			>
 				New backup codes
@@ -69,7 +73,7 @@ export function TwoFactorCard({
 				type="button"
 				variant="ghost"
 				size="xs"
-				className="text-muted-foreground hover:text-destructive rounded-full"
+				className="text-muted-foreground hover:text-destructive h-10 rounded-2xl text-xs"
 				onClick={() => setStep({ kind: "password", purpose: "disable" })}
 			>
 				Turn off
@@ -78,9 +82,8 @@ export function TwoFactorCard({
 	) : (
 		<Button
 			type="button"
-			variant="lime"
 			size="xs"
-			className="h-9 rounded-full px-4"
+			className={cn(tactile("lime"), "h-10 px-5 text-xs")}
 			onClick={() => setStep({ kind: "password", purpose: "enable" })}
 		>
 			Turn on
@@ -88,41 +91,40 @@ export function TwoFactorCard({
 	);
 
 	return (
-		<Card size="sm" className="gap-0 py-0">
-			<div className="flex flex-wrap items-center gap-3 p-4">
-				<span
-					className={cn(
-						"grid size-10 shrink-0 place-items-center rounded-full",
-						enabled ? "bg-lime text-ink" : "bg-muted text-muted-foreground",
-					)}
-				>
-					<Smartphone className="size-4" aria-hidden="true" />
-				</span>
-				<div className="min-w-0 flex-1">
-					<p className="flex items-center gap-2 text-sm font-semibold">
-						Authenticator app
-						<span
-							className={cn(
-								"rounded-full px-2 py-px text-[11px] font-medium",
-								enabled
-									? "bg-lime/20 text-foreground"
-									: "bg-muted text-muted-foreground",
-							)}
-						>
-							{enabled ? "On" : "Off"}
-						</span>
-					</p>
-					<p className="text-muted-foreground text-xs text-pretty">
-						{!hasPassword
-							? "Set a password first. Two-factor protects password log-ins."
-							: "Google Authenticator, 1Password, Authy or any TOTP app."}
-					</p>
+		<section className={cn(BENTO, "overflow-hidden")}>
+			<div className="flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center sm:p-7">
+				<div className="flex min-w-0 items-center gap-4">
+					<IconTile
+						size="lg"
+						tint="gold"
+						className={cn(
+							enabled &&
+								"bg-lime text-ink dark:bg-lime dark:text-ink shadow-[0_6px_18px_-4px_rgb(100_221_21/0.5)]",
+						)}
+					>
+						{enabled ? <ShieldCheck /> : <Smartphone />}
+					</IconTile>
+					<div className="min-w-0">
+						<p className="flex flex-wrap items-center gap-2">
+							<span className="font-heading text-lg font-bold">
+								Authenticator app
+							</span>
+							<Chip tone={enabled ? "lime" : "muted"} className="text-xs">
+								{enabled ? "Protected" : "Off"}
+							</Chip>
+						</p>
+						<p className="text-muted-foreground mt-1 text-xs text-pretty">
+							{!hasPassword
+								? "Set a password first. Two-factor protects password log-ins."
+								: "Google Authenticator, 1Password, Authy or any TOTP app."}
+						</p>
+					</div>
 				</div>
 				{idle ? actions : null}
 			</div>
 
 			{!idle && hasPassword ? (
-				<CardContent className="border-border grid gap-4 border-t p-4">
+				<div className="border-border/60 bg-muted/40 grid gap-4 border-t p-5">
 					{step.kind === "password" ? (
 						<PasswordStep
 							purpose={step.purpose}
@@ -152,9 +154,9 @@ export function TwoFactorCard({
 							}}
 						/>
 					) : null}
-				</CardContent>
+				</div>
 			) : null}
-		</Card>
+		</section>
 	);
 }
 
@@ -251,16 +253,18 @@ function PasswordStep({
 			<div className="flex flex-wrap gap-2">
 				<Button
 					size="xs"
-					className="h-9 rounded-full px-4"
+					className={cn(
+						tactile(purpose === "disable" ? "danger" : "lime"),
+						"h-10 px-4 text-xs",
+					)}
 					type="submit"
-					variant={purpose === "disable" ? "destructive" : "lime"}
 					disabled={busy}
 				>
 					{busy ? "Checking…" : label}
 				</Button>
 				<Button
 					size="xs"
-					className="h-9 rounded-full px-4"
+					className="h-10 rounded-2xl px-4 text-xs"
 					type="button"
 					variant="ghost"
 					onClick={onCancel}
@@ -284,13 +288,13 @@ function ScanStep({
 	const secret = secretFromUri(totpURI);
 
 	return (
-		<div className="grid gap-5">
+		<div className="grid gap-4">
 			<ol className="text-muted-foreground list-decimal space-y-1 pl-5 text-sm">
 				<li>Open your authenticator app and add a new account.</li>
 				<li>Scan this QR code, or type the setup key instead.</li>
 				<li>Enter the 6-digit code the app shows.</li>
 			</ol>
-			<div className="flex flex-wrap items-center gap-5">
+			<div className="flex flex-wrap items-center gap-4">
 				<div className="rounded-xl border bg-white p-3">
 					<QRCode
 						value={totpURI}
@@ -331,7 +335,7 @@ function ScanStep({
 			</div>
 			<Button
 				size="xs"
-				className="h-9 justify-self-start rounded-full px-4"
+				className="h-10 justify-self-start rounded-2xl px-4 text-xs"
 				type="button"
 				variant="ghost"
 				onClick={onCancel}
@@ -368,9 +372,8 @@ function BackupCodes({
 			<div className="flex flex-wrap gap-2">
 				<Button
 					size="xs"
-					className="h-9 rounded-full px-4"
+					className={cn(tactile("soft"), "h-10 px-4 text-xs")}
 					type="button"
-					variant="outline"
 					onClick={async () => {
 						await navigator.clipboard.writeText(text);
 						toast.success("Backup codes copied.");
@@ -381,9 +384,8 @@ function BackupCodes({
 				</Button>
 				<Button
 					size="xs"
-					className="h-9 rounded-full px-4"
+					className={cn(tactile("soft"), "h-10 px-4 text-xs")}
 					type="button"
-					variant="outline"
 					onClick={() => {
 						const url = URL.createObjectURL(
 							new Blob([`PaisaSpend backup codes\n\n${text}\n`], {
@@ -402,9 +404,8 @@ function BackupCodes({
 				</Button>
 				<Button
 					size="xs"
-					className="h-9 rounded-full px-4"
+					className={cn(tactile("lime"), "h-10 px-4 text-xs")}
 					type="button"
-					variant="lime"
 					onClick={onDone}
 				>
 					I’ve saved them
