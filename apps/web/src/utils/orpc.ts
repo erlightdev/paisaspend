@@ -19,6 +19,7 @@ export function createQueryClient() {
 	return new QueryClient({
 		queryCache: new QueryCache({
 			onError: (error, query) => {
+				if (query.meta?.handlesError) return;
 				// A signed-out request is handled by the route guards; a toast
 				// with a retry button would only invite another 401.
 				if (error instanceof ORPCError && error.code === "UNAUTHORIZED") {
