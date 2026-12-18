@@ -25,8 +25,8 @@ export function FinanceNavGroup({
 	const path = normalizePath(pathname);
 
 	return (
-		<AnimatedSidebarGroup className="pt-0">
-			<AnimatedSidebarGroupLabel className="text-xs font-medium tracking-normal normal-case group-data-[state=collapsed]/sidebar:mb-0 group-data-[state=collapsed]/sidebar:h-0">
+		<AnimatedSidebarGroup className="py-0.5">
+			<AnimatedSidebarGroupLabel className="mb-0 h-5 text-xs font-medium tracking-normal normal-case group-data-[state=collapsed]/sidebar:mb-0 group-data-[state=collapsed]/sidebar:h-0">
 				{label}
 			</AnimatedSidebarGroupLabel>
 			<AnimatedSidebarGroupContent>

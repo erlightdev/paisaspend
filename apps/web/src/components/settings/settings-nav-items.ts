@@ -3,6 +3,7 @@ import {
 	Bell,
 	KeyRound,
 	Laptop,
+	LifeBuoy,
 	type LucideIcon,
 	ShieldCheck,
 	UserRound,
@@ -71,6 +72,16 @@ const ORGANIZATION_IDS: AdminRouteId[] = [
 ];
 const PLATFORM_IDS: AdminRouteId[] = ["platform"];
 
+/** Last group: help and support. */
+const SUPPORT_ITEMS: SettingsNavItem[] = [
+	{
+		id: "help",
+		label: "Help & Support",
+		to: "/app/settings/help",
+		icon: LifeBuoy,
+	},
+];
+
 /**
  * Settings sections for the current user. Account is always present;
  * Organization and Platform only list the admin pages the user's
@@ -96,6 +107,7 @@ export function getSettingsSections(
 			items: pick(ORGANIZATION_IDS),
 		},
 		{ id: "platform", label: "Platform", items: pick(PLATFORM_IDS) },
+		{ id: "support", label: "Support", items: SUPPORT_ITEMS },
 	].filter((section) => section.items.length > 0);
 }
 

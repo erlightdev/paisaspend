@@ -1,17 +1,13 @@
 import { Button } from "@paisaspend/ui/components/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@paisaspend/ui/components/card";
 import { Input } from "@paisaspend/ui/components/input";
 import { Label } from "@paisaspend/ui/components/label";
-import { MailCheck, Trash2 } from "lucide-react";
+import { cn } from "@paisaspend/ui/lib/utils";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Lock, MailCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/rbac/confirm-dialog";
+import { SettingsSection, tactile } from "@/components/settings/settings-ui";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
 
@@ -75,20 +71,22 @@ export function DeleteAccountCard({
 	}
 
 	return (
-		<Card size="sm" className="border-destructive/30">
-			<CardHeader>
-				<CardTitle className="text-destructive flex items-center gap-2 text-base">
-					<Trash2 className="size-4" aria-hidden="true" />
-					Delete account
-				</CardTitle>
-				<CardDescription>
-					Permanently delete your account and everything in it. This can’t be
-					undone.
-				</CardDescription>
-			</CardHeader>
-			<CardContent className="grid gap-3">
+		<>
+			<SettingsSection
+				tone="danger"
+				icon={<Trash2 />}
+				title="Delete account"
+				className="h-full"
+				bodyClassName="grid gap-4"
+			>
+				<p className="text-muted-foreground -mt-2 text-xs leading-relaxed">
+					Permanently deletes your account and personal data.
+				</p>
 				{sent ? (
-					<p className="flex items-start gap-2 text-sm" role="status">
+					<p
+						className="ring-pink-deep/25 flex items-start gap-2 rounded-2xl bg-white/80 p-4 text-sm ring-1 dark:bg-black/25"
+						role="status"
+					>
 						<MailCheck
 							className="text-brand-text mt-0.5 size-4 shrink-0"
 							aria-hidden="true"
@@ -99,34 +97,53 @@ export function DeleteAccountCard({
 						</span>
 					</p>
 				) : blocked ? (
-					<div className="text-sm">
-						<p className="font-semibold">Before you can delete your account:</p>
-						<ul className="text-muted-foreground mt-1.5 list-disc space-y-1 pl-5">
+					<div
+						className="ring-pink-deep/25 grid gap-2 rounded-2xl bg-white/80 p-4 text-xs ring-1 dark:bg-black/25"
+						role="status"
+					>
+						<p className="dark:text-pink text-[11px] font-bold tracking-wider text-[#b81d3b] uppercase">
+							Resolve first
+						</p>
+						<ul className="grid gap-1.5">
 							{blockers.isLastPlatformOwner ? (
-								<li>Make someone else a Platform Owner.</li>
+								<li>Assign another Platform Owner.</li>
 							) : null}
 							{blockers.soleOwnedOrganizations.map((org) => (
 								<li key={org.id}>
-									Transfer ownership of{" "}
-									<span className="text-foreground">{org.name}</span>, or delete
-									it.
+									Transfer or delete{" "}
+									<strong className="font-bold">{org.name}</strong>.
 								</li>
 							))}
 						</ul>
+						{blockers.soleOwnedOrganizations.length > 0 ? (
+							<Link
+								to="/app/admin/settings"
+								className="dark:text-pink focus-visible:ring-ring inline-flex w-fit items-center gap-1.5 rounded-md font-bold text-[#d62849] underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+							>
+								Organization → General
+								<ArrowRight className="size-3.5" aria-hidden="true" />
+							</Link>
+						) : null}
 					</div>
 				) : null}
 				{sent ? null : (
 					<Button
 						type="button"
-						variant="destructive"
-						className="justify-self-start"
+						size="sm"
 						disabled={blocked}
 						onClick={() => setOpen(true)}
+						className={cn(
+							"h-11 w-full text-xs",
+							blocked
+								? "dark:text-pink rounded-2xl border-0 bg-[#ffe0e8]/80 font-bold text-[#d62849] dark:bg-[#ff4d6d]/10"
+								: tactile("danger"),
+						)}
 					>
+						{blocked ? <Lock className="size-3.5" aria-hidden="true" /> : null}
 						Delete my account
 					</Button>
 				)}
-			</CardContent>
+			</SettingsSection>
 
 			<ConfirmDialog
 				open={open}
@@ -178,6 +195,6 @@ export function DeleteAccountCard({
 					<button type="submit" hidden />
 				</form>
 			</ConfirmDialog>
-		</Card>
+		</>
 	);
 }

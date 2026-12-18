@@ -9,6 +9,7 @@ import { createAuth } from "@paisaspend/auth";
 import {
 	invitation,
 	organization,
+	session,
 	user,
 	verification,
 } from "@paisaspend/db/schema/auth";
@@ -17,7 +18,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 
 import { ENV } from "../env.server";
 import app from "../index";
-import { db } from "../services";
+import { auth, db } from "../services";
 
 const RUN_ID = crypto.randomUUID().slice(0, 8);
 const TEST_DOMAIN = `rbac-${RUN_ID}.test.local`;
@@ -1076,6 +1077,47 @@ describe("Account security", () => {
 			soleOwnedOrganizations: [],
 			isLastPlatformOwner: false,
 		});
+	});
+
+	test("old logins can manage only their own sessions without exposing tokens", async () => {
+		const u = await signUpUser("Sessions User", "sessions-user");
+		const other = await signUpUser("Sessions Other", "sessions-other");
+		ownedUserIds.push(u.id, other.id);
+		await db
+			.update(session)
+			.set({ createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000) })
+			.where(eq(session.userId, u.id));
+		const initial = await u.rpc.account.sessions();
+		expect(initial.length).toBeGreaterThan(0);
+		expect(initial[0]).not.toHaveProperty("token");
+		const current = await auth.api.getSession({
+			headers: new Headers({ cookie: u.cookie }),
+		});
+		const otherSession = (await other.rpc.account.sessions())[0];
+		if (!current || !otherSession) throw new Error("Expected active sessions");
+		const currentId = current.session.id;
+		const otherId = otherSession.id;
+		expect((await u.rpc.account.revokeSession({ id: currentId })).revoked).toBe(
+			false,
+		);
+		expect((await u.rpc.account.revokeSession({ id: otherId })).revoked).toBe(
+			false,
+		);
+		const login = await authRequest("/sign-in/email", {
+			email: u.email,
+			password: TEST_PASSWORD,
+		});
+		expect(login.ok).toBe(true);
+		const second = (await u.rpc.account.sessions()).find(
+			(s) => !initial.some((original) => original.id === s.id),
+		);
+		if (!second) throw new Error("Expected another session");
+		expect((await u.rpc.account.revokeSession({ id: second.id })).revoked).toBe(
+			true,
+		);
+		expect(
+			(await u.rpc.account.sessions()).some((s) => s.id === second.id),
+		).toBe(false);
 	});
 
 	test("deleting requires the password, rejects a wrong one, and emails a confirmation", async () => {

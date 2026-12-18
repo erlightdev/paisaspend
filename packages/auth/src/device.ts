@@ -5,13 +5,13 @@ export function describeDevice(userAgent: string | null | undefined): string {
 
 	if (/Expo|okhttp|CFNetwork|Dart/i.test(ua)) return "PaisaSpend app";
 
-	const browser = /Edg\//.test(ua)
+	const browser = /Edg(?:e|iOS|A)?\//.test(ua)
 		? "Edge"
 		: /OPR\//.test(ua)
 			? "Opera"
-			: /Firefox\//.test(ua)
+			: /Firefox\/|FxiOS\//.test(ua)
 				? "Firefox"
-				: /Chrome\//.test(ua)
+				: /Chrome\/|CriOS\//.test(ua)
 					? "Chrome"
 					: /Safari\//.test(ua)
 						? "Safari"

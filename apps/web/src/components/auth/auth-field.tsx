@@ -6,6 +6,8 @@ import { type ComponentProps, type ReactNode, useId, useState } from "react";
 
 type AuthFieldProps = Omit<ComponentProps<"input">, "id"> & {
 	label: string;
+	/** Classes for the label, e.g. the uppercase Settings style. */
+	labelClassName?: string;
 	/** Small control on the label row, e.g. a "Forgot?" link. */
 	labelAction?: ReactNode;
 	errors?: Array<{ message?: string } | undefined>;
@@ -17,6 +19,7 @@ type AuthFieldProps = Omit<ComponentProps<"input">, "id"> & {
  */
 export function AuthField({
 	label,
+	labelClassName,
 	labelAction,
 	errors = [],
 	type = "text",
@@ -31,7 +34,9 @@ export function AuthField({
 	return (
 		<div className="grid gap-1.5">
 			<div className="flex items-baseline justify-between gap-3">
-				<Label htmlFor={id}>{label}</Label>
+				<Label htmlFor={id} className={labelClassName}>
+					{label}
+				</Label>
 				{labelAction}
 			</div>
 			<div className="relative">
@@ -40,8 +45,12 @@ export function AuthField({
 					type={isPassword && revealed ? "text" : type}
 					aria-invalid={message ? true : undefined}
 					aria-describedby={message ? errorId : undefined}
-					className={cn("short:min-h-11 short:py-2.5", isPassword && "pr-12")}
 					{...props}
+					className={cn(
+						"short:min-h-11 short:py-2.5",
+						isPassword && "pr-12",
+						props.className,
+					)}
 				/>
 				{isPassword && (
 					<button

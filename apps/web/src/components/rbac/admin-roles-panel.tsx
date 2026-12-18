@@ -1,6 +1,6 @@
 import { Button } from "@paisaspend/ui/components/button";
+import { Drawer } from "@paisaspend/ui/components/motion/drawer";
 import { Input } from "@paisaspend/ui/components/motion/input";
-import { SharedLayoutBg } from "@paisaspend/ui/components/motion/shared-layout-bg";
 import {
 	Tabs,
 	TabsList,
@@ -9,14 +9,15 @@ import {
 import { cn } from "@paisaspend/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Lock, Plus, Trash2 } from "lucide-react";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-
+import { BENTO, tactile } from "@/components/settings/settings-ui";
 import { useAppSelector, useAppStore } from "@/stores/app-store";
 import { orpc } from "@/utils/orpc";
 import { ConfirmDialog } from "./confirm-dialog";
 import { PanelErrorState, SplitPanelSkeleton } from "./panel-state";
 import { PermissionMatrix } from "./permission-matrix";
+import { RoleComparison } from "./role-comparison";
 import {
 	hasPerm,
 	type PermissionCatalogItem,
@@ -81,6 +82,7 @@ export function AdminRolesPanel({
 	const storedRoleId = useAppSelector((s) => s.selectedRoleIdByScope[scopeKey]);
 	const selectedRoleId = searchRoleId ?? storedRoleId ?? null;
 	const [creating, setCreating] = useState(false);
+	const [editing, setEditing] = useState(false);
 
 	const [roleName, setRoleName] = useState("");
 	const [roleSlug, setRoleSlug] = useState("");
@@ -204,6 +206,7 @@ export function AdminRolesPanel({
 		orpc.roles.update.mutationOptions({
 			onSuccess: () => {
 				toast.success("Role permissions updated");
+				setEditing(false);
 				invalidate();
 			},
 			onError: (err) => toast.error(err.message),
@@ -243,8 +246,6 @@ export function AdminRolesPanel({
 	const editableMatrix =
 		creating || Boolean(activeRole && !activeRole.isSystem && canManageScope);
 
-	const systemRoles = rolesList.filter((r) => r.isSystem);
-	const customRoles = rolesList.filter((r) => !r.isSystem);
 	const canSave =
 		selectedKeys.length > 0 &&
 		Boolean(roleName.trim()) &&
@@ -274,61 +275,8 @@ export function AdminRolesPanel({
 		}
 	};
 
-	const renderRoleGroup = (
-		label: string,
-		roles: typeof rolesList,
-	): ReactNode =>
-		roles.length === 0 ? null : (
-			<div className="grid gap-0.5">
-				<p className="text-muted-foreground px-2.5 pb-1 text-[11px] font-medium tracking-[0.08em] uppercase">
-					{label}
-				</p>
-				<SharedLayoutBg
-					as="ul"
-					inset={0}
-					pillClassName="rounded-lg bg-muted/60"
-					className="w-auto flex-row flex-wrap gap-0.5 xl:w-full xl:flex-col"
-				>
-					{roles.map((r) => {
-						const isSelected = !creating && activeRole?.id === r.id;
-						return (
-							<li key={r.id}>
-								<button
-									type="button"
-									aria-current={isSelected ? "true" : undefined}
-									onClick={() => {
-										setCreating(false);
-										selectRole(r.id);
-									}}
-									className={cn(
-										"focus-visible:ring-ring flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors duration-150 ease-out outline-none focus-visible:ring-2",
-										isSelected
-											? "bg-muted text-foreground font-medium"
-											: "text-muted-foreground hover:text-foreground",
-									)}
-								>
-									<span className="min-w-0 flex-1 truncate">
-										{shortRoleName(r.name)}
-									</span>
-									{r.isSystem ? (
-										<>
-											<Lock
-												className="size-3 shrink-0 opacity-50"
-												aria-hidden="true"
-											/>
-											<span className="sr-only">(system role)</span>
-										</>
-									) : null}
-								</button>
-							</li>
-						);
-					})}
-				</SharedLayoutBg>
-			</div>
-		);
-
 	return (
-		<div className="grid gap-4">
+		<div className="grid gap-3">
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<Tabs
 					value={scope}
@@ -336,11 +284,19 @@ export function AdminRolesPanel({
 						selectScope(nextScope);
 						setCreating(false);
 					}}
-					variant="underline"
+					variant="segment"
 				>
-					<TabsList aria-label="Role scopes">
+					<TabsList
+						aria-label="Role scopes"
+						className="bg-muted rounded-xl p-1"
+					>
 						{availableScopes.map((s) => (
-							<TabsTrigger key={s} value={s} className="capitalize">
+							<TabsTrigger
+								key={s}
+								value={s}
+								className="rounded-lg px-3 py-1.5 text-xs font-semibold capitalize"
+								indicatorClassName="rounded-lg"
+							>
 								{s}
 							</TabsTrigger>
 						))}
@@ -350,9 +306,8 @@ export function AdminRolesPanel({
 				{canManageScope && (
 					<Button
 						type="button"
-						variant="outline"
-						size="xs"
-						className="rounded-full"
+						size="sm"
+						className={cn(tactile("lime"), "h-9 px-3.5 text-xs")}
 						disabled={creating}
 						onClick={startCreating}
 					>
@@ -372,25 +327,43 @@ export function AdminRolesPanel({
 					onRetry={() => rolesQuery.refetch()}
 				/>
 			) : (
-				<div className="border-border bg-card grid overflow-hidden rounded-2xl border xl:grid-cols-[11rem_minmax(0,1fr)]">
-					<nav
+				<>
+					<section
 						aria-label={`${scope} roles`}
-						className="border-border flex flex-wrap items-start gap-x-6 gap-y-3 border-b p-2.5 xl:grid xl:content-start xl:gap-4 xl:border-r xl:border-b-0"
+						className={cn(BENTO, "min-w-0 overflow-hidden")}
 					>
-						{renderRoleGroup("System", systemRoles)}
-						{renderRoleGroup("Custom", customRoles)}
-						{creating ? (
-							<div className="text-foreground bg-muted flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-medium">
-								<Plus className="size-3.5 opacity-60" aria-hidden="true" />
-								New role
-							</div>
-						) : null}
-					</nav>
+						<RoleComparison
+							scope={scope}
+							catalog={catalog}
+							roles={rolesList}
+							activeRoleId={creating ? null : (activeRole?.id ?? null)}
+							roleLabel={shortRoleName}
+							onSelect={(id) => {
+								setCreating(false);
+								selectRole(id);
+								setEditing(rolesList.some((r) => r.id === id && !r.isSystem));
+							}}
+						/>
+					</section>
 
-					<section className="grid min-w-0 content-start gap-4 p-4 sm:p-5">
+					<Drawer
+						open={
+							creating ||
+							(editing && Boolean(activeRole && !activeRole.isSystem))
+						}
+						onOpenChange={(open) => {
+							if (!open) {
+								setCreating(false);
+								setEditing(false);
+							}
+						}}
+						side="right"
+						ariaLabel={creating ? "New role" : "Edit role"}
+						className="bg-card w-full max-w-xl gap-4 overflow-y-auto p-5 sm:p-6"
+					>
 						<header className="flex items-start justify-between gap-3">
 							<div className="grid min-w-0 gap-0.5">
-								<h3 className="font-heading truncate text-base font-bold">
+								<h3 className="font-heading truncate text-[15px] font-bold">
 									{creating
 										? `New ${scope} role`
 										: activeRole
@@ -464,7 +437,10 @@ export function AdminRolesPanel({
 									disabled={!creating}
 									onChange={setRoleSlug}
 									placeholder="finance_reviewer"
-									classNames={{ ...FIELD_CLASSES, input: "font-mono text-sm" }}
+									classNames={{
+										...FIELD_CLASSES,
+										input: "font-mono text-sm",
+									}}
 								/>
 								<Input
 									id="role-desc"
@@ -513,8 +489,8 @@ export function AdminRolesPanel({
 								</Button>
 							</footer>
 						)}
-					</section>
-				</div>
+					</Drawer>
+				</>
 			)}
 
 			<ConfirmDialog

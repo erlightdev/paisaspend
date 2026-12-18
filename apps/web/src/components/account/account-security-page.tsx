@@ -6,6 +6,10 @@ import { toast } from "sonner";
 import { DeleteAccountCard } from "@/components/account/delete-account-card";
 import { PasswordCard } from "@/components/account/password-card";
 import { PanelErrorState } from "@/components/rbac/panel-state";
+import {
+	SettingsPage,
+	SettingsPageHeader,
+} from "@/components/settings/settings-ui";
 import { orpc } from "@/utils/orpc";
 
 /** Password and account deletion. Two-factor and sessions have their own pages. */
@@ -32,18 +36,13 @@ export function AccountSecurityPage({
 	}, [error, onErrorShown]);
 
 	return (
-		<div className="grid max-w-2xl gap-4">
-			<div className="grid gap-1">
-				<h2 className="text-2xl font-extrabold tracking-tight">Security</h2>
-				<p className="text-muted-foreground text-sm">
-					Your password and your account.
-				</p>
-			</div>
+		<SettingsPage wide>
+			<SettingsPageHeader title="Security" />
 
 			{overviewQuery.isPending ? (
-				<div className="grid gap-6" aria-busy="true">
-					<Skeleton className="h-48 rounded-2xl" />
-					<Skeleton className="h-40 rounded-2xl" />
+				<div className="grid gap-3 lg:grid-cols-12" aria-busy="true">
+					<Skeleton className="h-96 rounded-2xl lg:col-span-7" />
+					<Skeleton className="h-72 rounded-2xl lg:col-span-5" />
 				</div>
 			) : !overview ? (
 				<PanelErrorState
@@ -53,18 +52,22 @@ export function AccountSecurityPage({
 					onRetry={() => overviewQuery.refetch()}
 				/>
 			) : (
-				<>
-					<PasswordCard
-						email={overview.email}
-						hasPassword={overview.hasPassword}
-					/>
-					<DeleteAccountCard
-						email={overview.email}
-						hasPassword={overview.hasPassword}
-						blockers={overview.deletionBlockers}
-					/>
-				</>
+				<div className="grid items-start gap-3 lg:grid-cols-12">
+					<div className="lg:col-span-7">
+						<PasswordCard
+							email={overview.email}
+							hasPassword={overview.hasPassword}
+						/>
+					</div>
+					<div className="lg:col-span-5">
+						<DeleteAccountCard
+							email={overview.email}
+							hasPassword={overview.hasPassword}
+							blockers={overview.deletionBlockers}
+						/>
+					</div>
+				</div>
 			)}
-		</div>
+		</SettingsPage>
 	);
 }

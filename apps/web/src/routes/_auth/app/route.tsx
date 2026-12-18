@@ -55,9 +55,7 @@ import {
 	ChevronsUpDown,
 	FolderKanban,
 	Headphones,
-	Home,
 	KeyRound,
-	LayoutDashboard,
 	LogOut,
 	PanelLeft,
 	Plus,
@@ -67,10 +65,7 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import {
-	FOOTER_ITEMS,
-	findFinanceNavItem,
-} from "@/components/finance/finance-nav-items";
+import { findFinanceNavItem } from "@/components/finance/finance-nav-items";
 import { FinanceSidebarNav } from "@/components/finance/finance-sidebar-nav";
 import Logo from "@/components/logo";
 import { ConfirmDialog } from "@/components/rbac/confirm-dialog";
@@ -387,27 +382,6 @@ function AppWorkspaceLayout() {
 					</AnimatedSidebarContent>
 
 					<AnimatedSidebarFooter className="gap-1 border-none px-3 pt-3 pb-2.5">
-						<AnimatedSidebarMenu>
-							{FOOTER_ITEMS.map((item) => {
-								const Icon = item.icon;
-								return (
-									<AnimatedSidebarMenuItem key={item.id}>
-										<AnimatedSidebarMenuButton
-											icon={<Icon className="size-4" />}
-											isActive={
-												item.id === "user-settings"
-													? inSettings
-													: pathname === item.to
-											}
-											onSelect={() => navigate({ to: item.to })}
-										>
-											{item.label}
-										</AnimatedSidebarMenuButton>
-									</AnimatedSidebarMenuItem>
-								);
-							})}
-						</AnimatedSidebarMenu>
-
 						{rbacQuery.isLoading ? (
 							<div className="flex min-h-11 items-center gap-2.5 p-1">
 								<Skeleton className="size-8 shrink-0 rounded-full" />
@@ -457,8 +431,8 @@ function AppWorkspaceLayout() {
 									</button>
 								</DropdownMenuTrigger>
 								<DropdownMenuContent
-									side="top"
-									align="start"
+									side="right"
+									align="end"
 									className="bg-card w-56"
 								>
 									<DropdownMenuLabel className="grid gap-0.5">
@@ -468,16 +442,6 @@ function AppWorkspaceLayout() {
 										<span className="truncate">{rbac.user.email}</span>
 									</DropdownMenuLabel>
 									<DropdownMenuSeparator />
-									<DropdownMenuItem onSelect={() => navigate({ to: "/" })}>
-										<Home aria-hidden="true" />
-										Home
-									</DropdownMenuItem>
-									<DropdownMenuItem
-										onSelect={() => navigate({ to: "/app/user/dashboard" })}
-									>
-										<LayoutDashboard aria-hidden="true" />
-										Dashboard
-									</DropdownMenuItem>
 									<DropdownMenuItem
 										onSelect={() => navigate({ to: "/app/settings/security" })}
 									>
@@ -489,6 +453,12 @@ function AppWorkspaceLayout() {
 									>
 										<Settings aria-hidden="true" />
 										Settings
+									</DropdownMenuItem>
+									<DropdownMenuItem
+										onSelect={() => navigate({ to: "/app/settings/help" })}
+									>
+										<Headphones aria-hidden="true" />
+										Help &amp; Support
 									</DropdownMenuItem>
 									<DropdownMenuSeparator />
 									<DropdownMenuItem

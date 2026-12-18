@@ -3,6 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 
 import { TwoFactorCard } from "@/components/account/two-factor-card";
 import { PanelErrorState } from "@/components/rbac/panel-state";
+import {
+	SettingsPage,
+	SettingsPageHeader,
+} from "@/components/settings/settings-ui";
 import { orpc } from "@/utils/orpc";
 
 export function TwoFactorPage() {
@@ -10,15 +14,11 @@ export function TwoFactorPage() {
 	const overview = overviewQuery.data;
 
 	return (
-		<div className="grid max-w-2xl gap-4">
-			<div className="grid gap-1">
-				<h2 className="text-2xl font-extrabold tracking-tight">
-					Two-factor authentication
-				</h2>
-				<p className="text-muted-foreground text-sm">
-					Ask for a code from your authenticator app when you log in.
-				</p>
-			</div>
+		<SettingsPage>
+			<SettingsPageHeader
+				title="Two-factor authentication"
+				description="Ask for a code from your authenticator app when you log in."
+			/>
 			{overviewQuery.isPending ? (
 				<Skeleton className="h-40 rounded-2xl" aria-busy="true" />
 			) : !overview ? (
@@ -34,6 +34,6 @@ export function TwoFactorPage() {
 					hasPassword={overview.hasPassword}
 				/>
 			)}
-		</div>
+		</SettingsPage>
 	);
 }

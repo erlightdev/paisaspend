@@ -35,7 +35,7 @@ import { cn } from "@paisaspend/ui/lib/utils";
 import { type FocusTarget, RootContext, type RootContextValue, useLevel, useRoot } from "./dropdown-menu/context";
 import { type DropdownMenuItemProps, ItemBase } from "./dropdown-menu/item-base";
 import { MenuPanel } from "./dropdown-menu/menu-panel";
-import type { Align } from "./dropdown-menu/placement";
+import type { Align, Side } from "./dropdown-menu/placement";
 
 export type { DropdownMenuItemProps } from "./dropdown-menu/item-base";
 
@@ -199,7 +199,7 @@ export interface DropdownMenuContentProps {
   /** Classes merged onto the menu panel. */
   className?: string;
   /** Preferred side. Flips when the viewport has no room. Default "bottom". */
-  side?: "top" | "bottom";
+  side?: Side;
   /** Default "start". */
   align?: Align;
   /** Gap between trigger and menu in px. Default 6. */

@@ -1,9 +1,17 @@
 import { Button } from "@paisaspend/ui/components/button";
+import { cn } from "@paisaspend/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { Mail } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
+import {
+	BENTO,
+	Chip,
+	FIELD_LABEL,
+	IconTile,
+	TACTILE_FIELD,
+	tactile,
+} from "@/components/settings/settings-ui";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
 import { orpc } from "@/utils/orpc";
@@ -13,8 +21,7 @@ type Step =
 	| { kind: "enter" }
 	| { kind: "code"; newEmail: string };
 
-const FIELD =
-	"border-border bg-background focus-visible:ring-ring h-9 min-w-0 flex-1 rounded-full border px-3.5 text-sm outline-none focus-visible:ring-2";
+const FIELD = cn(TACTILE_FIELD, "h-11 min-w-0 flex-1");
 
 /**
  * Email inside the profile card. Changing it sends a code to the new
@@ -77,22 +84,23 @@ export function EmailRow({ email }: { email: string }) {
 	};
 
 	return (
-		<div className="border-border grid gap-2 border-t px-4 py-3 sm:px-5">
-			<div className="flex items-center gap-3">
-				<Mail
-					className="text-muted-foreground size-4 shrink-0"
-					aria-hidden="true"
-				/>
+		<section className={cn(BENTO, "grid gap-3 p-5 sm:px-6")}>
+			<div className="flex flex-wrap items-center gap-3.5">
+				<IconTile tint="gold">
+					<Mail />
+				</IconTile>
 				<div className="min-w-0 flex-1">
-					<p className="text-muted-foreground text-xs font-medium">Email</p>
-					<p className="truncate text-sm">{email}</p>
+					<p className="flex items-center gap-2">
+						<span className={FIELD_LABEL}>Email</span>
+						<Chip className="text-[10.5px]">Verified</Chip>
+					</p>
+					<p className="mt-0.5 truncate text-sm font-bold">{email}</p>
 				</div>
 				{step.kind === "idle" ? (
 					<Button
 						type="button"
-						variant="outline"
 						size="xs"
-						className="rounded-full"
+						className={cn(tactile("soft"), "h-9 px-3.5 text-xs")}
 						onClick={() => setStep({ kind: "enter" })}
 					>
 						Change
@@ -101,7 +109,7 @@ export function EmailRow({ email }: { email: string }) {
 			</div>
 
 			{step.kind === "enter" ? (
-				<div className="flex flex-wrap items-center gap-2 pl-7">
+				<div className="flex flex-wrap items-center gap-2 sm:pl-12">
 					<label htmlFor="new-email" className="sr-only">
 						New email
 					</label>
@@ -122,9 +130,8 @@ export function EmailRow({ email }: { email: string }) {
 					/>
 					<Button
 						type="button"
-						variant="lime"
 						size="xs"
-						className="h-9 rounded-full px-4"
+						className={cn(tactile("lime"), "h-10 px-4 text-xs")}
 						disabled={busy || !newEmail.trim()}
 						onClick={sendCode}
 					>
@@ -134,14 +141,14 @@ export function EmailRow({ email }: { email: string }) {
 						type="button"
 						variant="ghost"
 						size="xs"
-						className="h-9 rounded-full"
+						className="h-11 rounded-2xl text-xs"
 						onClick={reset}
 					>
 						Cancel
 					</Button>
 				</div>
 			) : step.kind === "code" ? (
-				<div className="grid gap-2 pl-7">
+				<div className="grid gap-2 sm:pl-12">
 					<p className="text-muted-foreground text-xs">
 						Enter the 6-digit code sent to{" "}
 						<span className="text-foreground font-medium">{step.newEmail}</span>
@@ -169,9 +176,8 @@ export function EmailRow({ email }: { email: string }) {
 						/>
 						<Button
 							type="button"
-							variant="lime"
 							size="xs"
-							className="h-9 rounded-full px-4"
+							className={cn(tactile("lime"), "h-10 px-4 text-xs")}
 							disabled={busy || code.length !== 6}
 							onClick={confirm}
 						>
@@ -181,7 +187,7 @@ export function EmailRow({ email }: { email: string }) {
 							type="button"
 							variant="ghost"
 							size="xs"
-							className="h-9 rounded-full"
+							className="h-11 rounded-2xl text-xs"
 							onClick={reset}
 						>
 							Cancel
@@ -189,6 +195,6 @@ export function EmailRow({ email }: { email: string }) {
 					</div>
 				</div>
 			) : null}
-		</div>
+		</section>
 	);
 }

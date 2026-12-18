@@ -1,10 +1,12 @@
 import { ORPCError } from "@orpc/server";
+import { recordAuthEvent } from "@paisaspend/auth/security";
 import {
 	account,
+	session,
 	user,
 	userNotificationPreferences,
 } from "@paisaspend/db/schema/auth";
-import { and, eq, isNotNull, ne } from "drizzle-orm";
+import { and, eq, gt, isNotNull, ne } from "drizzle-orm";
 import z from "zod";
 
 import { protectedProcedure } from "../index";
@@ -30,6 +32,44 @@ const photoSchema = z
 	);
 
 export const accountRouter = {
+	sessions: protectedProcedure.handler(({ context }) =>
+		context.db
+			.select({
+				id: session.id,
+				userAgent: session.userAgent,
+				ipAddress: session.ipAddress,
+				updatedAt: session.updatedAt,
+			})
+			.from(session)
+			.where(
+				and(
+					eq(session.userId, context.user.id),
+					gt(session.expiresAt, new Date()),
+				),
+			),
+	),
+	revokeSession: protectedProcedure
+		.input(z.object({ id: z.string().min(1) }))
+		.handler(async ({ context, input }) => {
+			const deleted = await context.db
+				.delete(session)
+				.where(
+					and(
+						eq(session.id, input.id),
+						eq(session.userId, context.user.id),
+						ne(session.id, context.session.session.id),
+					),
+				)
+				.returning({ id: session.id });
+			if (deleted.length)
+				await recordAuthEvent(context.db, {
+					action: "auth.sessions_revoked",
+					userId: context.user.id,
+					ipAddress: context.requestMeta?.ipAddress ?? null,
+					userAgent: context.requestMeta?.userAgent ?? null,
+				});
+			return { revoked: deleted.length > 0 };
+		}),
 	profile: protectedProcedure.handler(async ({ context }) => {
 		const [row] = await context.db
 			.select({
