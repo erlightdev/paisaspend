@@ -15,11 +15,20 @@ import {
 import { ShieldAlert } from "lucide-react";
 
 import { PanelErrorState, TableSkeleton } from "@/components/rbac/panel-state";
-import { StatusBadge } from "@/components/rbac/status-badge";
 import { getAdminRoutes } from "@/components/rbac/types";
 import { useAdminRbac } from "@/components/rbac/use-admin-rbac";
 import { isSettingsPath } from "@/components/settings/settings-nav-items";
 import { SettingsShell } from "@/components/settings/settings-shell";
+import {
+	RolePill,
+	SettingsPage,
+	SettingsPageHeader,
+} from "@/components/settings/settings-ui";
+
+const PAGE_DESCRIPTIONS: Record<string, string> = {
+	roles:
+		"Built-in roles are read-only. Create a custom role to choose its permissions.",
+};
 
 export const Route = createFileRoute("/_auth/app/admin")({
 	head: () => ({ meta: [{ title: "Admin · PaisaSpend" }] }),
@@ -92,39 +101,49 @@ function AdminLayout() {
 	const current =
 		adminRoutes.find((item) => item.to === pathname) ?? adminRoutes[0];
 
+	const roleBadges = (
+		<>
+			{activeOrg?.roleSlugs.map((slug) => (
+				<RolePill
+					key={slug}
+					tone={activeOrg.isSupportSession ? "support" : "org"}
+					label={slug.replace(/_/g, " ")}
+				/>
+			))}
+			{rbac.platform.roleSlugs.map((slug) => (
+				<RolePill key={slug} tone="platform" label={slug.replace(/_/g, " ")} />
+			))}
+		</>
+	);
+
 	// Projects is its own main-sidebar page; every other admin page sits
 	// inside Settings, which supplies the page's <h1>.
 	const inSettings = isSettingsPath(pathname);
-	const Heading = inSettings ? "h2" : "h1";
 
-	const page = (
+	if (inSettings) {
+		return (
+			<SettingsShell>
+				<SettingsPage wide>
+					<SettingsPageHeader
+						title={current?.label ?? "Overview"}
+						description={PAGE_DESCRIPTIONS[current?.id ?? ""]}
+						aside={roleBadges}
+					/>
+					<Outlet />
+				</SettingsPage>
+			</SettingsShell>
+		);
+	}
+
+	return (
 		<div className="grid min-w-0 grid-cols-1 gap-6">
 			<div className="flex flex-wrap items-center justify-between gap-3">
-				<Heading className="font-heading min-w-0 text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
+				<h1 className="font-heading min-w-0 text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
 					{current?.label ?? "Overview"}
-				</Heading>
-
-				<div className="flex flex-wrap items-center gap-1.5">
-					{activeOrg?.roleSlugs.map((slug) => (
-						<StatusBadge
-							key={slug}
-							tone={activeOrg.isSupportSession ? "support" : "system"}
-							label={slug.replace(/_/g, " ")}
-						/>
-					))}
-					{rbac.platform.roleSlugs.map((slug) => (
-						<StatusBadge
-							key={slug}
-							tone="pending"
-							label={`Platform: ${slug.replace(/_/g, " ")}`}
-						/>
-					))}
-				</div>
+				</h1>
+				<div className="flex flex-wrap items-center gap-1.5">{roleBadges}</div>
 			</div>
-
 			<Outlet />
 		</div>
 	);
-
-	return inSettings ? <SettingsShell>{page}</SettingsShell> : page;
 }

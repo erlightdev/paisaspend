@@ -1,5 +1,6 @@
 import { Checkbox } from "@paisaspend/ui/components/motion/checkbox";
 import { Tooltip } from "@paisaspend/ui/components/motion/tooltip";
+import { cn } from "@paisaspend/ui/lib/utils";
 import { Check } from "lucide-react";
 
 import {
@@ -48,10 +49,10 @@ export function PermissionMatrix({
 			<table className="w-full min-w-[380px] border-collapse text-left text-sm">
 				<caption className="sr-only">{caption}</caption>
 				<thead>
-					<tr className="border-border border-b">
+					<tr>
 						<th
 							scope="col"
-							className="text-muted-foreground bg-card sticky left-0 py-2 pr-3 text-[11px] font-medium tracking-[0.08em] uppercase"
+							className="text-muted-foreground bg-card sticky left-0 pr-3 pb-3 text-[10.5px] font-extrabold tracking-wider uppercase"
 						>
 							Module
 						</th>
@@ -59,7 +60,7 @@ export function PermissionMatrix({
 							<th
 								key={action}
 								scope="col"
-								className="text-muted-foreground w-[14%] px-0.5 py-2 text-center text-[11px] font-medium tracking-[0.08em] uppercase"
+								className="text-muted-foreground w-[14%] px-0.5 pb-3 text-center text-[10.5px] font-extrabold tracking-wider uppercase"
 							>
 								{actionLabels[action]}
 							</th>
@@ -71,7 +72,7 @@ export function PermissionMatrix({
 						<tr key={mod}>
 							<th
 								scope="row"
-								className="text-foreground bg-card sticky left-0 py-1.5 pr-3 text-sm font-medium whitespace-nowrap"
+								className="text-foreground bg-card sticky left-0 py-3 pr-3 text-xs font-bold whitespace-nowrap"
 							>
 								{mod}
 							</th>
@@ -79,7 +80,7 @@ export function PermissionMatrix({
 								const perm = lookup.get(`${mod}::${action}`);
 								if (!perm) {
 									return (
-										<td key={action} className="px-1 py-1.5 text-center">
+										<td key={action} className="px-1 py-3 text-center">
 											<span className="sr-only">Not applicable</span>
 										</td>
 									);
@@ -93,7 +94,7 @@ export function PermissionMatrix({
 
 								if (editable && onToggle) {
 									return (
-										<td key={action} className="px-1 py-1.5 text-center">
+										<td key={action} className="px-1 py-3 text-center">
 											<Tooltip content={tooltipLabel} side="top" arrow>
 												<div className="inline-flex items-center justify-center">
 													<Checkbox
@@ -111,13 +112,19 @@ export function PermissionMatrix({
 								}
 
 								return (
-									<td key={action} className="px-1 py-1.5 text-center">
+									<td key={action} className="px-1 py-3 text-center">
 										<Tooltip content={perm.description} side="top" arrow>
-											<span className="inline-flex size-6 items-center justify-center">
+											<span
+												className={cn(
+													"inline-flex size-7 items-center justify-center rounded-xl",
+													checked &&
+														"bg-lime-mist text-lime-deep dark:bg-lime/20 dark:text-lime",
+												)}
+											>
 												{checked ? (
 													<Check
-														className="text-success dark:text-lime size-4"
-														strokeWidth={2.5}
+														className="size-4"
+														strokeWidth={2.75}
 														aria-hidden="true"
 													/>
 												) : (

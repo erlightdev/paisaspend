@@ -34,11 +34,10 @@ import {
 	RefreshCw,
 	Trash2,
 	UserCog,
-	UserPlus,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
+import { BENTO, tactile, WELL } from "@/components/settings/settings-ui";
 import {
 	type MembersSubTab,
 	useAppSelector,
@@ -114,7 +113,7 @@ function MemberAvatar({
 			width={36}
 			height={36}
 			className={cn(
-				"size-9 shrink-0 rounded-full object-cover",
+				"size-9 shrink-0 rounded-xl object-cover",
 				dimmed && "opacity-50 grayscale",
 			)}
 		/>
@@ -122,7 +121,7 @@ function MemberAvatar({
 		<span
 			aria-hidden="true"
 			className={cn(
-				"bg-muted text-foreground grid size-9 shrink-0 place-items-center rounded-full text-xs font-semibold",
+				"bg-ink dark:bg-lime dark:text-ink font-heading grid size-9 shrink-0 place-items-center rounded-xl text-sm font-extrabold text-white",
 				dimmed && "opacity-50",
 			)}
 		>
@@ -141,7 +140,7 @@ function SeatMeter({
 		(Math.min(seats.used, seats.limit) / seats.limit) * segments,
 	);
 	return (
-		<div className="hidden min-w-0 shrink-0 sm:grid sm:gap-1.5">
+		<div className="grid min-w-0 shrink-0 gap-1.5 sm:justify-items-end">
 			<div className="flex items-baseline justify-between gap-4 text-xs">
 				<span className="text-muted-foreground">
 					<span className="text-foreground font-semibold tabular-nums">
@@ -167,14 +166,16 @@ function SeatMeter({
 				value={seats.used}
 				className="sr-only"
 			/>
-			<div aria-hidden="true" className="flex gap-1">
+			<div aria-hidden="true" className="flex gap-0.5">
 				{Array.from({ length: segments }, (_, i) => (
 					<span
 						// biome-ignore lint/suspicious/noArrayIndexKey: fixed-length decorative segments
 						key={i}
 						className={cn(
-							"h-1.5 w-3 rounded-full transition-colors duration-150 ease-out",
-							i < filled ? "bg-lime ring-ink/15 ring-1 ring-inset" : "bg-muted",
+							"h-1.5 w-3 rounded-full transition-colors duration-300 ease-out",
+							i < filled
+								? "bg-lime shadow-[0_2px_6px_rgb(100_221_21/0.45)]"
+								: "bg-muted",
 						)}
 					/>
 				))}
@@ -403,7 +404,7 @@ export function AdminMembersPanel({
 		return (
 			<li
 				key={m.id}
-				className="hover:bg-muted/40 flex items-center gap-3 px-4 py-3 transition-colors duration-150 ease-out sm:px-5"
+				className={cn(WELL, "flex items-center gap-3 px-3 py-2.5")}
 			>
 				<MemberAvatar
 					name={m.userName}
@@ -516,10 +517,10 @@ export function AdminMembersPanel({
 		return (
 			<li
 				key={inv.id}
-				className="hover:bg-muted/40 flex items-center gap-3 px-4 py-3 transition-colors duration-150 ease-out sm:px-5"
+				className={cn(WELL, "flex items-center gap-3 px-3 py-2.5")}
 			>
-				<span className="bg-muted text-muted-foreground grid size-9 shrink-0 place-items-center rounded-full">
-					<Mail className="size-4" aria-hidden="true" />
+				<span className="dark:bg-gold/15 dark:text-gold grid size-9 shrink-0 place-items-center rounded-xl bg-[#fff3cc] text-[#9a6700]">
+					<Mail className="size-5" aria-hidden="true" />
 				</span>
 				<div className="min-w-0 flex-1">
 					<p className="truncate text-sm font-medium">{inv.email}</p>
@@ -560,29 +561,25 @@ export function AdminMembersPanel({
 	};
 
 	return (
-		<div className="grid gap-6">
-			<div className="border-border bg-card grid overflow-hidden rounded-2xl border">
+		<div className="grid gap-3">
+			<div className="grid gap-3">
 				{canInvite && (
 					<section
 						aria-label="Invite teammates"
-						className="border-border bg-muted/20 divide-border/70 grid divide-y border-b"
+						className={cn(BENTO, "divide-border/60 grid divide-y")}
 					>
 						<form
-							className="flex flex-wrap items-end gap-2 px-4 py-3 sm:px-5"
+							className="flex flex-wrap items-center gap-2 p-4"
 							onSubmit={(e) => {
 								e.preventDefault();
 								submitInvite();
 							}}
 						>
-							<div className="flex min-w-0 flex-1 basis-64 items-center gap-2">
-								<UserPlus
-									className="text-muted-foreground size-4 shrink-0 self-center"
-									aria-hidden="true"
-								/>
+							<div className="flex min-w-0 flex-1 basis-64 items-center">
 								<label htmlFor="invite-email" className="sr-only">
 									Email
 								</label>
-								<div className="border-border bg-background focus-within:ring-ring flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border px-3.5 focus-within:ring-2">
+								<div className="bg-muted focus-within:border-lime focus-within:bg-card focus-within:ring-lime/15 flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border-2 border-transparent px-3 transition-[background-color,border-color,box-shadow] focus-within:ring-3">
 									<Mail
 										className="text-muted-foreground size-3.5 shrink-0"
 										aria-hidden="true"
@@ -594,7 +591,7 @@ export function AdminMembersPanel({
 										placeholder="Invite by email"
 										value={inviteEmail}
 										onChange={(e) => setInviteEmail(e.target.value)}
-										className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
+										className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm font-medium outline-none"
 									/>
 								</div>
 							</div>
@@ -605,11 +602,11 @@ export function AdminMembersPanel({
 								>
 									<SelectTrigger
 										aria-label="Role"
-										className="bg-background h-9 w-auto min-w-28 text-sm"
+										className="bg-muted h-10 w-auto min-w-28 rounded-lg border-2 border-transparent text-sm font-medium"
 									>
 										<SelectValue placeholder="Role" />
 									</SelectTrigger>
-									<SelectContent className="bg-card z-30">
+									<SelectContent className="bg-card z-50">
 										{assignableRoles.map((role) => (
 											<SelectItem key={role.id} value={role.id}>
 												{role.name.replace(/^Organization /, "")}
@@ -624,11 +621,11 @@ export function AdminMembersPanel({
 							>
 								<SelectTrigger
 									aria-label="Invite expires in"
-									className="bg-background h-9 w-auto min-w-28 text-sm"
+									className="bg-muted h-10 w-auto min-w-28 rounded-lg border-2 border-transparent text-sm font-medium"
 								>
 									<SelectValue placeholder="Expires" />
 								</SelectTrigger>
-								<SelectContent className="bg-card z-30">
+								<SelectContent className="bg-card z-50">
 									<SelectItem value="24">24 hours</SelectItem>
 									<SelectItem value="72">3 days</SelectItem>
 									<SelectItem value="168">7 days</SelectItem>
@@ -637,9 +634,11 @@ export function AdminMembersPanel({
 							</Select>
 							<Button
 								type="submit"
-								variant="lime"
 								size="xs"
-								className="h-9 rounded-full px-4 disabled:opacity-50"
+								className={cn(
+									tactile("lime"),
+									"h-10 px-4 text-xs disabled:opacity-50 disabled:shadow-none",
+								)}
 								disabled={
 									inviteMutation.isPending ||
 									inviteRoleIds.length === 0 ||
@@ -652,7 +651,7 @@ export function AdminMembersPanel({
 							</Button>
 						</form>
 
-						<div className="flex flex-wrap items-center gap-2 px-4 py-3 sm:px-5">
+						<div className="bg-muted/40 flex min-h-14 flex-wrap items-center gap-2 rounded-b-2xl px-4 py-2.5">
 							<Link2
 								className="text-muted-foreground size-4 shrink-0"
 								aria-hidden="true"
@@ -668,7 +667,7 @@ export function AdminMembersPanel({
 							/>
 							{link?.enabled && linkUrl ? (
 								<>
-									<div className="border-border bg-background flex h-9 min-w-0 flex-1 basis-56 items-center gap-1 rounded-full border pr-1 pl-3.5">
+									<div className="border-border bg-background flex h-9 min-w-0 flex-1 basis-56 items-center gap-1 rounded-lg border pr-1 pl-3">
 										<code className="text-muted-foreground min-w-0 flex-1 truncate font-mono text-xs">
 											{linkUrl.replace(/^https?:\/\//, "")}
 										</code>
@@ -681,7 +680,7 @@ export function AdminMembersPanel({
 												toast.success("Invite link copied");
 												window.setTimeout(() => setCopied(false), 1500);
 											}}
-											className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring grid size-7 shrink-0 cursor-pointer place-items-center rounded-full transition-[color,background-color,transform] duration-150 ease-out outline-none focus-visible:ring-2 active:scale-95"
+											className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring grid size-7 shrink-0 cursor-pointer place-items-center rounded-md transition-[color,background-color,transform] duration-150 ease-out outline-none focus-visible:ring-2 active:scale-95"
 										>
 											{copied ? (
 												<Check className="size-3.5" aria-hidden="true" />
@@ -699,11 +698,11 @@ export function AdminMembersPanel({
 									>
 										<SelectTrigger
 											aria-label="Invite link role"
-											className="bg-background h-9 w-auto min-w-28 text-sm"
+											className="bg-card h-9 w-auto min-w-28 rounded-lg border-2 border-transparent text-sm font-medium"
 										>
 											<SelectValue placeholder="Role" />
 										</SelectTrigger>
-										<SelectContent className="bg-card z-30">
+										<SelectContent className="bg-card z-50">
 											{linkRoles.map((role) => (
 												<SelectItem key={role.id} value={role.id}>
 													{role.name.replace(/^Organization /, "")}
@@ -720,7 +719,7 @@ export function AdminMembersPanel({
 										type="button"
 										variant="ghost"
 										size="xs"
-										className="text-muted-foreground h-9 rounded-full"
+										className="text-muted-foreground h-9 rounded-lg"
 										disabled={linkBusy}
 										onClick={() => resetLinkMutation.mutate({ organizationId })}
 									>
@@ -737,20 +736,31 @@ export function AdminMembersPanel({
 					</section>
 				)}
 
-				<section aria-label="Directory" className="min-w-0">
+				<section aria-label="Directory" className={cn(BENTO, "min-w-0 p-4")}>
 					<Tabs
 						value={activeSubTab}
 						onValueChange={handleSubTabChange}
 						variant="segment"
 					>
-						<div className="flex items-center justify-between gap-3 px-4 pt-4 pb-3 sm:px-5">
-							<TabsList aria-label="Directory sections">
-								<TabsTrigger value="members">
+						<div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-b pb-4 sm:flex-nowrap">
+							<TabsList
+								aria-label="Directory sections"
+								className="bg-muted rounded-xl p-1"
+							>
+								<TabsTrigger
+									value="members"
+									className="rounded-lg px-3 py-1.5 text-xs font-semibold"
+									indicatorClassName="rounded-lg"
+								>
 									Members
 									<CountChip value={members.length} />
 								</TabsTrigger>
 								{canInvite && (
-									<TabsTrigger value="invitations">
+									<TabsTrigger
+										value="invitations"
+										className="rounded-lg px-3 py-1.5 text-xs font-semibold"
+										indicatorClassName="rounded-lg"
+									>
 										Pending
 										<CountChip value={pendingInvites.length} />
 									</TabsTrigger>
@@ -761,11 +771,11 @@ export function AdminMembersPanel({
 
 						<TabsContent value="members">
 							{members.length === 0 ? (
-								<p className="text-muted-foreground px-5 py-10 text-center text-sm">
+								<p className="text-muted-foreground py-10 text-center text-xs">
 									No members yet.
 								</p>
 							) : (
-								<ul className="divide-border/70 border-border/70 divide-y border-t">
+								<ul className="mt-3 grid gap-1.5">
 									{members.map(renderMember)}
 								</ul>
 							)}
@@ -774,11 +784,11 @@ export function AdminMembersPanel({
 						{canInvite && (
 							<TabsContent value="invitations">
 								{pendingInvites.length === 0 ? (
-									<p className="text-muted-foreground border-border/70 border-t px-5 py-10 text-center text-sm">
+									<p className="text-muted-foreground py-10 text-center text-xs">
 										No pending invitations.
 									</p>
 								) : (
-									<ul className="divide-border/70 border-border/70 divide-y border-t">
+									<ul className="mt-3 grid gap-1.5">
 										{pendingInvites.map(renderInvite)}
 									</ul>
 								)}

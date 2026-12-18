@@ -1,12 +1,5 @@
 import { getSlugChangeAvailability } from "@paisaspend/api/rbac/org-policy";
 import { Button } from "@paisaspend/ui/components/button";
-import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "@paisaspend/ui/components/card";
-import { Checkbox } from "@paisaspend/ui/components/motion/checkbox";
 import { Input } from "@paisaspend/ui/components/motion/input";
 import {
 	Select,
@@ -15,19 +8,25 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@paisaspend/ui/components/motion/select";
+import { Switch } from "@paisaspend/ui/components/motion/switch";
+import { cn } from "@paisaspend/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	AlertCircle,
-	ArrowLeftRight,
+	Building2,
 	CheckCircle2,
 	Loader2,
 	Lock,
-	Save,
 	Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-
+import {
+	SettingsSection,
+	TACTILE_INPUT,
+	tactile,
+	WELL,
+} from "@/components/settings/settings-ui";
 import { orpc } from "@/utils/orpc";
 import { ConfirmDialog } from "./confirm-dialog";
 import { hasPerm } from "./types";
@@ -166,35 +165,28 @@ export function AdminSettingsPanel({
 	);
 
 	return (
-		<div className="grid gap-6">
-			<Card size="sm">
-				<CardHeader>
-					<CardTitle className="text-base">Organization Profile</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<form
-						className="grid gap-4 sm:grid-cols-2"
-						onSubmit={(e) => {
-							e.preventDefault();
-							updateMutation.mutate({
-								organizationId,
-								name: name.trim(),
-								slug: slug.trim(),
-								logo: logo.trim() ? logo.trim() : null,
-							});
-						}}
-					>
+		<div className="grid gap-3">
+			<SettingsSection title="Organization profile">
+				<form
+					className="grid gap-4"
+					onSubmit={(e) => {
+						e.preventDefault();
+						updateMutation.mutate({
+							organizationId,
+							name: name.trim(),
+							slug: slug.trim(),
+							logo: logo.trim() ? logo.trim() : null,
+						});
+					}}
+				>
+					<div className="grid gap-4 sm:grid-cols-2">
 						<Input
 							id="org-set-name"
 							label="Organization name"
 							disabled={!canUpdate}
 							value={name}
 							onChange={setName}
-							classNames={{
-								label: "text-xs font-semibold",
-								field: "h-10 bg-card",
-								input: "text-sm",
-							}}
+							classNames={TACTILE_INPUT}
 						/>
 						<div className="space-y-1.5">
 							<Input
@@ -205,21 +197,17 @@ export function AdminSettingsPanel({
 								onChange={(value) =>
 									setSlug(value.toLowerCase().replace(/[^a-z0-9-]/g, ""))
 								}
-								classNames={{
-									label: "text-xs font-semibold",
-									field: "h-10 bg-card",
-									input: "font-mono text-sm",
-								}}
+								leftIcon={<span className="text-sm font-semibold">/</span>}
+								classNames={TACTILE_INPUT}
 							/>
 							{slugPolicy && !slugPolicy.canChangeSlug ? (
-								<p className="text-muted-foreground flex items-start gap-1.5 text-xs tabular-nums">
-									<Lock className="mt-0.5 size-3 shrink-0" />
-									<span>
-										Editable in {slugPolicy.remainingDays}{" "}
-										{slugPolicy.remainingDays === 1 ? "day" : "days"} (
-										{slugPolicy.nextAllowedAt.toISOString().slice(0, 10)}) ·
-										14-day limit
-									</span>
+								<p className="text-muted-foreground flex items-center gap-1.5 text-xs">
+									<Lock className="size-3 shrink-0" />
+									Locked until{" "}
+									{slugPolicy.nextAllowedAt.toLocaleDateString(undefined, {
+										day: "numeric",
+										month: "short",
+									})}
 								</p>
 							) : isSlugModified ? (
 								slugAvailabilityQuery.isFetching ? (
@@ -242,65 +230,73 @@ export function AdminSettingsPanel({
 								) : null
 							) : (
 								<p className="text-muted-foreground text-xs">
-									Editable once every 14 days.
+									Can change once every 14 days.
 								</p>
 							)}
 						</div>
 						<Input
 							id="org-set-logo"
-							label="Logo URL (optional)"
+							label="Logo URL"
 							type="url"
 							disabled={!canUpdate}
 							placeholder="https://example.com/logo.png"
 							value={logo}
 							onChange={setLogo}
-							classNames={{
-								root: "sm:col-span-2",
-								label: "text-xs font-semibold",
-								field: "h-10 bg-card",
-								input: "text-sm",
-							}}
+							leftIcon={
+								logo.trim() ? (
+									<img
+										src={logo.trim()}
+										alt=""
+										className="size-5 rounded object-cover"
+										onError={(e) => {
+											e.currentTarget.style.display = "none";
+										}}
+									/>
+								) : (
+									<Building2 />
+								)
+							}
+							classNames={{ ...TACTILE_INPUT, root: "sm:col-span-2" }}
 						/>
-						{canUpdate && (
-							<div className="flex justify-end sm:col-span-2">
-								<Button
-									type="submit"
-									size="sm"
-									className="cursor-pointer rounded-full"
-									disabled={
-										updateMutation.isPending ||
-										(canEditSlug &&
-											isSlugModified &&
-											(slugAvailabilityQuery.isFetching ||
-												!slugAvailabilityQuery.data?.available))
-									}
-								>
-									<Save className="size-4" />
-									Save settings
-								</Button>
-							</div>
-						)}
-					</form>
-				</CardContent>
-			</Card>
+					</div>
+					{canUpdate && (
+						<div className="flex justify-end">
+							<Button
+								type="submit"
+								size="sm"
+								className={cn(tactile("plum"), "h-9 px-4 text-xs")}
+								disabled={
+									updateMutation.isPending ||
+									(canEditSlug &&
+										isSlugModified &&
+										(slugAvailabilityQuery.isFetching ||
+											!slugAvailabilityQuery.data?.available))
+								}
+							>
+								{updateMutation.isPending ? "Saving…" : "Save changes"}
+							</Button>
+						</div>
+					)}
+				</form>
+			</SettingsSection>
 
 			{canTransfer && (
-				<Card size="sm">
-					<CardHeader>
-						<CardTitle className="flex items-center gap-2 text-base">
-							<ArrowLeftRight className="size-4" aria-hidden="true" />
-							Transfer Organization Ownership
-						</CardTitle>
-					</CardHeader>
-					<CardContent className="grid gap-4">
-						<p className="text-muted-foreground text-sm">
-							Transfer Organization Owner role in <strong>{orgName}</strong>.
-						</p>
+				<SettingsSection
+					title="Transfer ownership"
+					description={
+						<>
+							Give the Owner role in{" "}
+							<strong className="text-foreground font-bold">{orgName}</strong>{" "}
+							to another active member.
+						</>
+					}
+				>
+					<div className="grid gap-4">
 						<div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
 							<Select value={targetOwnerId} onValueChange={setTargetOwnerId}>
 								<SelectTrigger
 									aria-label="Select new organization owner"
-									className="bg-card h-10"
+									className="bg-muted h-10 rounded-lg border-2 border-transparent text-sm font-medium"
 								>
 									<SelectValue placeholder="Select active member…" />
 								</SelectTrigger>
@@ -315,65 +311,71 @@ export function AdminSettingsPanel({
 							<Button
 								type="button"
 								size="sm"
-								className="rounded-full"
+								className={cn(tactile("plum"), "h-10 px-4 text-xs")}
 								disabled={!targetOwnerId}
 								onClick={() => setConfirmTransferOpen(true)}
 							>
-								Transfer ownership
+								Transfer
 							</Button>
 						</div>
-						<Checkbox
-							id="transfer-demote-self"
-							checked={demoteSelf}
-							onCheckedChange={(v) => setDemoteSelf(Boolean(v))}
-							label="Demote my account from Organization Owner to Organization Admin after transfer"
-							className="text-xs"
-						/>
-					</CardContent>
-				</Card>
+						<div
+							className={cn(
+								WELL,
+								"flex items-center justify-between gap-4 px-4 py-3",
+							)}
+						>
+							<span id="transfer-demote-self" className="text-xs font-semibold">
+								Make me an Organization Admin afterwards
+							</span>
+							<Switch
+								checked={demoteSelf}
+								onCheckedChange={setDemoteSelf}
+								ariaLabel="Demote me to Organization Admin after transfer"
+								className="[&_button[data-state=checked]]:bg-lime shrink-0"
+							/>
+						</div>
+					</div>
+				</SettingsSection>
 			)}
 
 			{canDelete && (
-				<Card size="sm" className="border-destructive/40">
-					<CardHeader>
-						<CardTitle className="text-destructive text-base">
-							Danger Zone
-						</CardTitle>
-					</CardHeader>
-					<CardContent className="flex flex-wrap items-center justify-between gap-3">
-						<p className="text-muted-foreground text-sm">
-							Archive to make read-only, or permanently delete{" "}
-							<strong>{orgName}</strong>.
-						</p>
+				<SettingsSection
+					tone="danger"
+					title="Danger zone"
+					description={
+						<>
+							Archive to make it read-only, or permanently delete{" "}
+							<strong className="text-foreground font-bold">{orgName}</strong>.
+						</>
+					}
+					aside={
 						<div className="flex flex-wrap gap-2">
 							<Button
 								type="button"
-								variant="outline"
 								size="sm"
-								className="rounded-full"
+								className={cn(tactile("soft"), "bg-card h-9 px-3.5 text-xs")}
 								onClick={() => {
 									setConfirmSlug("");
 									setDangerMode("archive");
 								}}
 							>
-								Archive organization
+								Archive
 							</Button>
 							<Button
 								type="button"
-								variant="destructive"
 								size="sm"
-								className="rounded-full"
+								className={cn(tactile("danger"), "h-9 px-3.5 text-xs")}
 								onClick={() => {
 									setConfirmSlug("");
 									setDangerMode("delete");
 								}}
 							>
 								<Trash2 className="size-4" />
-								Delete organization
+								Delete
 							</Button>
 						</div>
-					</CardContent>
-				</Card>
+					}
+				/>
 			)}
 
 			<ConfirmDialog
@@ -423,7 +425,7 @@ export function AdminSettingsPanel({
 					value={confirmSlug}
 					onChange={setConfirmSlug}
 					classNames={{
-						field: "h-10 bg-card",
+						field: "h-10 bg-background",
 						input: "font-mono text-sm",
 					}}
 				/>
