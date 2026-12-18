@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { GoalsPage } from "@/components/accounts/goals-page";
-
+/** Old address. Goals now lives at /app/user/planning/goals. */
 export const Route = createFileRoute("/_auth/app/user/accounts/goals")({
-	head: () => ({ meta: [{ title: "Goals · PaisaSpend" }] }),
-	component: GoalsPage,
+	beforeLoad: () => {
+		throw redirect({ to: "/app/user/planning/goals", replace: true });
+	},
 });

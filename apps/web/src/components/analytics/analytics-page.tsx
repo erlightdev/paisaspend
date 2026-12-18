@@ -5,7 +5,7 @@ import { FinancePlaceholderPage } from "@/components/finance/finance-placeholder
 export function AnalyticsPage() {
 	return (
 		<FinancePlaceholderPage
-			title="Reports & Insights"
+			title="Analytics"
 			description="Trends and breakdowns of where your money goes."
 			emptyIcon={ChartPie}
 			emptyTitle="No data to analyse yet"

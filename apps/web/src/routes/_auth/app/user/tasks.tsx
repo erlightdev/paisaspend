@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { TasksPage } from "@/components/tasks/tasks-page";
-
+/** Old address. Tasks was removed for now. */
 export const Route = createFileRoute("/_auth/app/user/tasks")({
-	head: () => ({ meta: [{ title: "Tasks · PaisaSpend" }] }),
-	component: TasksPage,
+	beforeLoad: () => {
+		throw redirect({ to: "/app/user/dashboard", replace: true });
+	},
 });

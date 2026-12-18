@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { LoansPage } from "@/components/transactions/loans-page";
-
+/** Loans sits under Transactions in the sidebar but lives at /app/user/loans. */
 export const Route = createFileRoute("/_auth/app/user/transactions/loans")({
-	head: () => ({ meta: [{ title: "Loans · PaisaSpend" }] }),
-	component: LoansPage,
+	beforeLoad: () => {
+		throw redirect({ to: "/app/user/loans", replace: true });
+	},
 });

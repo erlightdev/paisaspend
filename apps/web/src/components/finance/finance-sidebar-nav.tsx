@@ -14,12 +14,13 @@ import { useEffect, useState } from "react";
 
 import { FinanceNavGroup } from "./finance-nav-group";
 import {
-	ACCOUNT_ITEMS,
+	ACCOUNTS_ITEM,
+	ACCOUNTS_PATH,
 	ALL_TRANSACTIONS_ITEM,
 	FINANCE_BOTTOM_ITEMS,
 	FINANCE_TOP_ITEMS,
 	type FinanceNavItem,
-	LOANS_ITEM,
+	INVESTMENTS_ITEM,
 	normalizePath,
 	PLANNING_ITEMS,
 	TRANSACTION_FILTER_ITEMS,
@@ -30,7 +31,7 @@ import {
 /**
  * User-facing finance navigation built from beUI's animated-sidebar parts:
  * Dashboard and Analytics, a collapsible Transactions item (it opens All
- * transactions; Income, Expenses, Pending and Loans sit beneath it) and Recurring Bills. The
+ * transactions; Income and Expenses sit beneath it), Loans and Subscriptions. The
  * active row follows the URL; the shared highlight slides between rows.
  */
 export function FinanceSidebarNav({
@@ -100,7 +101,7 @@ export function FinanceSidebarNav({
 	};
 
 	const TransactionsIcon = TRANSACTIONS_GROUP_ICON;
-	const TRANSACTION_ITEMS = [...TRANSACTION_FILTER_ITEMS, LOANS_ITEM];
+	const AccountsIcon = ACCOUNTS_ITEM.icon;
 
 	return (
 		<>
@@ -136,7 +137,7 @@ export function FinanceSidebarNav({
 							</AnimatedSidebarMenuButton>
 
 							<AnimatedSidebarMenuSub open={transactionsOpen}>
-								{TRANSACTION_ITEMS.map((item) => (
+								{TRANSACTION_FILTER_ITEMS.map((item) => (
 									<AnimatedSidebarMenuSubItem key={item.id}>
 										{subRow(item)}
 									</AnimatedSidebarMenuSubItem>
@@ -145,15 +146,24 @@ export function FinanceSidebarNav({
 						</AnimatedSidebarMenuItem>
 
 						{FINANCE_BOTTOM_ITEMS.map(topLevel)}
+
+						<AnimatedSidebarMenuItem>
+							<AnimatedSidebarMenuButton
+								icon={<AccountsIcon className="size-4" />}
+								isActive={
+									path === ACCOUNTS_PATH || path.startsWith(`${ACCOUNTS_PATH}/`)
+								}
+								onSelect={go(ACCOUNTS_ITEM)}
+							>
+								{ACCOUNTS_ITEM.label}
+							</AnimatedSidebarMenuButton>
+						</AnimatedSidebarMenuItem>
+
+						{topLevel(INVESTMENTS_ITEM)}
 					</AnimatedSidebarMenu>
 				</AnimatedSidebarGroupContent>
 			</AnimatedSidebarGroup>
 
-			<FinanceNavGroup
-				label="Accounts"
-				items={ACCOUNT_ITEMS}
-				pathname={pathname}
-			/>
 			<FinanceNavGroup
 				label="Planning"
 				items={PLANNING_ITEMS}

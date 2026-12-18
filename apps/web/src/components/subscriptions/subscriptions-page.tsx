@@ -2,14 +2,14 @@ import { CalendarClock } from "lucide-react";
 
 import { FinancePlaceholderPage } from "@/components/finance/finance-placeholder-page";
 
-export function RecurringBillsPage() {
+export function SubscriptionsPage() {
 	return (
 		<FinancePlaceholderPage
-			title="Recurring bills"
-			description="Subscriptions and bills that repeat on a schedule."
+			title="Subscriptions"
+			description="Streaming, AI tools, apps and other payments that renew on their own."
 			emptyIcon={CalendarClock}
-			emptyTitle="No recurring bills"
-			emptyDescription="Add a bill or subscription to see what's due and when."
+			emptyTitle="No subscriptions yet"
+			emptyDescription="Add Netflix, ChatGPT or anything that charges you on repeat."
 		/>
 	);
 }

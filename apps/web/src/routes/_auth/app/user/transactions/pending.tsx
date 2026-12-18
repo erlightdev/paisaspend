@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { PendingPage } from "@/components/transactions/pending-page";
-
+/** Old address. Pending was removed; it shows all transactions instead. */
 export const Route = createFileRoute("/_auth/app/user/transactions/pending")({
-	head: () => ({ meta: [{ title: "Pending · PaisaSpend" }] }),
-	component: PendingPage,
+	beforeLoad: () => {
+		throw redirect({ to: "/app/user/transactions", replace: true });
+	},
 });
