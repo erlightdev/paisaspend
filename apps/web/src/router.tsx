@@ -1,6 +1,7 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
+import { RouteError } from "./components/error/route-error";
 import Loader from "./components/loader";
 import { NotFoundPage } from "./components/not-found/not-found-page";
 import { routeTree } from "./routeTree.gen";
@@ -22,7 +23,8 @@ export const getRouter = () => {
 		defaultPreloadStaleTime: 0,
 		context: { orpc, queryClient, appStore },
 		defaultPendingComponent: () => <Loader />,
-		defaultNotFoundComponent: NotFoundPage,
+		defaultNotFoundComponent: () => <NotFoundPage />,
+		defaultErrorComponent: RouteError,
 	});
 
 	setupRouterSsrQueryIntegration({
